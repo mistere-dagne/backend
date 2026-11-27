@@ -19,7 +19,7 @@ public class RestaurantController : ControllerBase  //implementation
     } //service dependency injection using a constructor
     
     //now our end points :
-    [HttpGet("{id}")]
+    [HttpGet("{id:int:min(1)}")] //added constraint
     public IActionResult GetRestaurantById (int id)  //returns anything
     {
         var restaurant= _restaurantService.GetById(id); //calls and put on z var
@@ -44,7 +44,7 @@ public class RestaurantController : ControllerBase  //implementation
     //* when implementation called , the service goes
 
     //lets add one more endpoint
-    [HttpGet("{id}/menu")]
+    [HttpGet("{id:int:min(1)}/menu")] //constraint
     public IActionResult GetMenu(int id, [FromQuery] string? category)
     {
         if (_restaurantService.GetById(id) is null)

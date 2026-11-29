@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.Mvc; //always when creating a controller
 using AddisEats.Api.Mappers;
 using AddisEats.Api.Services.RestaurantServices;
 using AddisEats.Api.Services.MenuItemServices;
+using AddisEats.Api.DTOs;
+
 
 namespace AddisEats.Api.Controllers;
 
@@ -33,9 +35,9 @@ public class RestaurantController : ControllerBase  //implementation
     }
 
     [HttpGet()]
-    public IActionResult GetAllRestaurants([FromQuery] string? address, [FromQuery] int page=1, [FromQuery] int pageSize=20) //queries //default values(incase not sent from frontend)
+    public IActionResult GetAllRestaurants([FromQuery] RestaurantQuery query) //queries //default values(incase not sent from frontend)
     {
-        var restaurants = _restaurantService.GetAll(address, page, pageSize);
+        var restaurants = _restaurantService.GetAll(query);
         
         var restaurantDTOs = restaurants.Select(r=>r.ToDTO()).ToList();  
 

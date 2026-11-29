@@ -1,6 +1,7 @@
 using AddisEats.Api.Data ;
 using AddisEats.Api.Models;
 using AddisEats.Api.Services;
+using AddisEats.Api.DTOs;
 
 namespace AddisEats.Api.Services.RestaurantServices;
 
@@ -15,13 +16,14 @@ public class RestaurantService : IRestaurantService   //implementation of interf
         return allRestaurants.Where(r=>r.Id==id).FirstOrDefault();
     }
     //
-    public List<Restaurant> GetAll(string? address, int page, int pageSize)
+    public List<Restaurant> GetAll(RestaurantQuery query)
     {
         var restaurants = allRestaurants
-            .Where(r=>address==null || r.Address == address)
+            .Where(r=>query.Address==null || r.Address == query.Address)
+            .Where(r => query.Addresses.Count == 0 || query.Addresses.Contains(r.Address))
+            .Where(r => query.Name == null || r.Name == query.Name)     // r.Name.Contains(query.Name, StringComparison.OrdinalIgnoreCase))
+            .Where(r => query.IsActive == null || r.IsActive == query.IsActive)
             .OrderBy(r=>r.Name)
-            .Skip((page-1)*pageSize)   //pagenation*
-            .Take(pageSize)
             .ToList();
         return restaurants; //returns objects
     }

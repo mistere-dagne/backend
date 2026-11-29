@@ -1,37 +1,45 @@
+
 @host = http://localhost:5066
 
 ### 1. Get all restaurants
-GET {{host}}/api/v1/restaurants
+GET {{host}}/api/v1/Restaurant
 Accept: application/json
 
-### 2. Filter restaurants by area
-GET {{host}}/api/v1/restaurants?area=Bole
+### 2. Filter restaurants by address
+GET {{host}}/api/v1/Restaurant?address=Bole
 Accept: application/json
 
 ### 3. Filter and paginate restaurants
-GET {{host}}/api/v1/restaurants?area=Bole&page=1&limit=5
+GET {{host}}/api/v1/Restaurant?address=Bole&page=1&pageSize=5
 Accept: application/json
 
 ### 4. Get restaurants - page 2
-GET {{host}}/api/v1/restaurants?page=2&limit=5
+GET {{host}}/api/v1/Restaurant?page=2&pageSize=5
 Accept: application/json
 
 ### 5. Get restaurant by ID
-GET {{host}}/api/v1/restaurants/1
+GET {{host}}/api/v1/Restaurant/1
 Accept: application/json
 
 ### 6. Restaurant not found
-GET {{host}}/api/v1/restaurants/9999
+GET {{host}}/api/v1/Restaurant/9999
 Accept: application/json
 
-### 7. Get restaurant menu
-GET {{host}}/api/v1/restaurants/1/menu
+### 7. Test invalid ID - route constraint
+GET {{host}}/api/v1/Restaurant/abc
 Accept: application/json
 
-### 8. Filter menu by category
-GET {{host}}/api/v1/restaurants/1/menu?category=Main%20Course
+### 8. Get restaurant menu
+GET {{host}}/api/v1/Restaurant/1/menu
 Accept: application/json
 
-### 9. Menu for nonexistent restaurant
-GET {{host}}/api/v1/restaurants/9999/menu
+### 9. Filter menu by category
+GET {{host}}/api/v1/Restaurant/1/menu?category=Main%20Course
 Accept: application/json
+
+### 10. Menu for nonexistent restaurant
+GET {{host}}/api/v1/Restaurant/9999/menu
+Accept: application/json
+
+
+

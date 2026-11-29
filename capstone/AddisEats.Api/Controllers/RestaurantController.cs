@@ -39,9 +39,9 @@ public class RestaurantController : ControllerBase  //implementation
     {
         var restaurants = _restaurantService.GetAll(query);
         
-        var restaurantDTOs = restaurants.Select(r=>r.ToDTO()).ToList();  
+        // var restaurantDTOs = restaurants.Select(r=>r.ToDTO()).ToList();  //non onger needed bc the service handles that
 
-        return Ok(restaurantDTOs); 
+        return Ok(restaurants); 
     }
     //* when implementation called , the service goes
 

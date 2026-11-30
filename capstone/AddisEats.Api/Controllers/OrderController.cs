@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace AddisEats.Api.Controllers;
 
 [ApiController]
-[Route("api/[controller]")]
+[Route("api/v1/[controller]")]
 public class OrderController : ControllerBase
 {
     // dependency injection
@@ -38,5 +38,18 @@ public class OrderController : ControllerBase
             order
             );
         //we instead say can say: return Ok(order) - but rembr we need to send perfect status code and ok=200 but for created = 201 -so  better use z new function above!
+    }
+    
+    [HttpPatch("{id:int}/status")]
+    public IActionResult UpdateStatus(int id, [FromBody] OrderStatusDTO updateDTO)
+    {
+        var updated = _orderService.UpdateStatus(id, updateDTO.Status);
+
+        if (!updated)
+        {
+            return NotFound();
+        }
+
+        return Ok(_orderService.GetById(id));
     } 
 }

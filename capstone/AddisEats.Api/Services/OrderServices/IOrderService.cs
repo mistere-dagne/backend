@@ -7,5 +7,6 @@ public interface IOrderService
 {
     Order? GetById(int id);
     Order CreateOrder(CreateOrderDTO createDTO);
-    //we have defined 2 dt methods 
+    
+    bool UpdateStatus(int id, OrderStatus status);
 }

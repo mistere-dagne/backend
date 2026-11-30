@@ -25,18 +25,17 @@ public class OrderService : IOrderService
 
         return o;
     }
+    public bool UpdateStatus(int id, OrderStatus status)
+    {
+        var order = GetById(id);
+
+        if (order == null)
+        {
+            return false;
+        }
+
+        order.Status = status;
+
+        return true;
+    }
 }
-//if we wnated to use without mapper:
-// public static Order ToOrder(this CreateOrderDTO createDTO)
-// {
-//     return new Order
-//     {
-//         RestaurantId = createDTO.RestaurantId,
-//         MenuItemId = createDTO.MenuItemId,
-//         CustomerName = createDTO.CustomerName,
-//         DeliveryAddress = createDTO.DeliveryAddress,
-//         CustomerPhone = createDTO.CustomerPhone,
-//         Quantity = createDTO.Quantity,
-//         TotalAmount = createDTO.TotalAmount
-//     };
-// }

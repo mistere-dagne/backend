@@ -1,0 +1,42 @@
+using AddisEats.Api.Services.OrderServices;
+using AddisEats.Api.DTOs;
+using AddisEats.Api.Models;
+using Microsoft.AspNetCore.Mvc;
+
+namespace AddisEats.Api.Controllers;
+
+[ApiController]
+[Route("api/[controller]")]
+public class OrderController : ControllerBase
+{
+    // dependency injection
+    private readonly IOrderService _orderService;
+    public OrderController(IOrderService orderService)
+    {
+        _orderService = orderService;
+    }
+
+    //since we had 2 methods we'll cerate 2 endpts
+    [HttpGet("{id:int}")]
+    public IActionResult GetById(int id)
+    {
+        var order = _orderService.GetById(id);
+        if (order == null)
+        {
+            return NotFound();
+        }
+        return Ok(order);
+    }
+
+    [HttpPost()] //the data it takes is object*
+    public IActionResult CreateOrder([FromBody] CreateOrderDTO createDTO)  //annotation=FromBody*: bc we get z data from json body //commonly used for POST, PUT
+    {        
+        var order = _orderService.CreateOrder(createDTO);
+        return CreatedAtAction(
+            nameof(GetById), 
+            new {id = order.Id },
+            order
+            );
+        //we instead say can say: return Ok(order) - but rembr we need to send perfect status code and ok=200 but for created = 201 -so  better use z new function above!
+    } 
+}

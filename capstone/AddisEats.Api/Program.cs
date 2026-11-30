@@ -1,5 +1,6 @@
 using AddisEats.Api.Services.RestaurantServices;
 using AddisEats.Api.Services.MenuItemServices;
+using AddisEats.Api.Services.OrderServices;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -11,6 +12,7 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddScoped<IRestaurantService, RestaurantService>(); //service registration
 builder.Services.AddScoped<IMenuItemService, MenuItemService>();
+builder.Services.AddScoped<IOrderService, OrderService>();
 //adding CORS config (cross origin resource sharing) - used in frontend integration?
 builder.Services.AddCors(options => 
     options.AddPolicy("fronend", policy =>

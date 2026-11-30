@@ -39,11 +39,66 @@ Base route: `/api/v1/restaurants`
 |---|---|
 | `category` | Filter menu items by category |
 
+## Day 56 – Routing, Filtering, Pagination and Orders
+
+### Features
+
+- Route constraints for restaurant and order IDs.
+- Restaurant filtering using a query DTO.
+- Filtering by multiple addresses.
+- Pagination using page and page size.
+- Structured paginated responses containing data, page, page size, and total count.
+- Retrieve an order by ID.
+- Create a new order.
+- Update an order's status using PATCH.
+- Four order statuses: `Pending`, `Preparing`, `Delivered`, and `Cancelled`.
+
+### Order API Endpoints
+
+Base route: `/api/Order`
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/Order/{id}` | Retrieve an order by ID |
+| POST | `/api/Order` | Create a new order |
+| PATCH | `/api/Order/{id}/status` | Update an order's status |
+
+**Order status update example**
+
+PATCH `/api/Order/1/status`
+
+```json
+{
+  "status": "Preparing"
+}
+```
+
+New orders are assigned the `Pending` status by default.
+
 ### Response Status Codes
 
 | Status | Meaning |
 |---|---|
 | 200 OK | Request successful |
+| 201 Created | Order successfully created |
+| 404 Not Found | Requested restaurant or order does not exist |
+
+An existing restaurant with no menu items returns `200 OK` with an empty array.
+
+## JSON Serialization
+
+The API is configured to:
+
+- Use camelCase property names in JSON responses.
+- Omit properties with null values.
+- Serialize enum values as strings instead of numbers.
+
+### Response Status Codes
+
+| Status | Meaning |
+|---|---|
+| 200 OK | Request successful |
+| 201 Created | Order successfully created
 | 404 Not Found | Restaurant does not exist |
 
 An existing restaurant with no menu items returns `200 OK` with an empty array.

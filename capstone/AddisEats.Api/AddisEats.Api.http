@@ -41,5 +41,41 @@ Accept: application/json
 GET {{host}}/api/v1/Restaurant/9999/menu
 Accept: application/json
 
+### 11. Create an order
+POST {{host}}/api/Order
+Content-Type: application/json
+Accept: application/json
+
+{
+  "restaurantId": 1,
+  "menuItemId": 1,
+  "customerName": "Test Customer",
+  "deliveryAddress": "Bole, Addis Ababa",
+  "customerPhone": "0912345678",
+  "quantity": 2,
+  "totalAmount": 500
+}
+
+### 12. Get order by ID
+GET {{host}}/api/Order/1
+Accept: application/json
+
+### 13. Update order status
+PATCH {{host}}/api/Order/1/status
+Content-Type: application/json
+Accept: application/json
+
+{
+  "status": "Preparing"
+}
+
+### 14. Get order after status update
+GET {{host}}/api/Order/1
+Accept: application/json
+
+### 15. Order not found
+GET {{host}}/api/Order/9999
+Accept: application/json
+
 
 

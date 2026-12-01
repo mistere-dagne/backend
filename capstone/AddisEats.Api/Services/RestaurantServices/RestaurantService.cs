@@ -44,5 +44,17 @@ public class RestaurantService : IRestaurantService   //implementation of interf
         };
 
         return resultDTO;   
-}
+    }
+
+    //d57class
+    public Restaurant AddRestaurant(AddRestaurantDTO addDTO)
+    {
+        var id = allRestaurants.Max(r => r.Id) + 1; //
+
+        var restaurant = addDTO.ToRestaurant(id); //bc id is init at creation
+
+        allRestaurants.Add(restaurant);
+
+        return restaurant;
+    }
 }

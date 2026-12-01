@@ -15,6 +15,18 @@ public static class RestaurantMapper //maps class(model) to DTO
             restaurant.IsActive
         );
     }
+
+    //d57
+    public static Restaurant ToRestaurant(this AddRestaurantDTO addDTO, int id)
+    {
+        return new Restaurant
+        {
+            Id = id,
+            Name = addDTO.Name,
+            Address = addDTO.Address,
+            Phone = addDTO.Phone,
+            OwnerName = addDTO.OwnerName,
+            OwnerPhone = addDTO.OwnerPhone
+        };
+    }
 }
-//thus mapper is converting class into another type? ie from Restaurant to RestaurantDTo 
-//how to use it: RestaurantDTO x = restaurant.ToDTO(); //or var x=

@@ -10,4 +10,7 @@ public interface IRestaurantService
    //another method
     // List<Restaurant> GetAll(RestaurantQuery query); //object carries all z filtering and pagination values 
     PaginatedResultDTO<RestaurantDTO> GetAll(RestaurantQuery query);
+    
+    //another end point //d57
+    Restaurant AddRestaurant(AddRestaurantDTO addDTO);
 }   

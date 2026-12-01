@@ -60,6 +60,19 @@ public class RestaurantController : ControllerBase  //implementation
 
         return Ok(items);
     }
+
+    // one more endpoint - day57 inclass
+    [HttpPost()]
+    public IActionResult AddRestaurant([FromBody] AddRestaurantDTO addDTO)  //annotation=FromBody*: bc we get z data from json body //commonly used for POST, PUT
+    {        
+        var restaurant = _restaurantService.AddRestaurant(addDTO);
+        return CreatedAtAction(
+            nameof(GetRestaurantById), 
+            new {id = restaurant.Id },
+            restaurant.ToDTO()
+            );
+        
+    }
 }
 
 

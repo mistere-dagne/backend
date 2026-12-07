@@ -9,11 +9,11 @@ GET {{host}}/api/v1/restaurants?address=Bole
 Accept: application/json
 
 ### 3. Filter and paginate restaurants
-GET {{host}}/api/v1/restaurants?address=Bole&page=1&pageSize=5
+GET {{host}}/api/v1/restaurants?address=Bole&page=1&limit=5
 Accept: application/json
 
 ### 4. Get restaurants - page 2
-GET {{host}}/api/v1/restaurants?page=2&pageSize=5
+GET {{host}}/api/v1/restaurants?page=2&limit=5
 Accept: application/json
 
 ### 5. Get restaurant by ID

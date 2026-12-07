@@ -19,6 +19,9 @@ public class RestaurantService : IRestaurantService   //implementation of interf
     //
     public PaginatedResultDTO<RestaurantDTO> GetAll(RestaurantQuery query)
     {
+        var page = Math.Max(query.Page, 1);
+        var limit = Math.Clamp(query.Limit, 1, 50);
+
         var restaurants = allRestaurants
             .Where(r=>query.Address==null || r.Address == query.Address)
             .Where(r => query.Addresses.Count == 0 || query.Addresses.Contains(r.Address))
@@ -30,16 +33,16 @@ public class RestaurantService : IRestaurantService   //implementation of interf
         var totalCount = restaurants.Count;
 
         var toReturn = restaurants
-        .Skip((query.Page - 1) * query.PageSize)
-        .Take(query.PageSize)
+        .Skip((page - 1) * limit)
+        .Take(limit)
         .ToList();
 
         PaginatedResultDTO<RestaurantDTO> resultDTO =
         new PaginatedResultDTO<RestaurantDTO>
         {
             TotalCount = totalCount,
-            Page = query.Page,
-            PageSize = query.PageSize,
+            Page = page,
+            PageSize = limit,
             Data = toReturn.Select(r => r.ToDTO()).ToList()
         };
 

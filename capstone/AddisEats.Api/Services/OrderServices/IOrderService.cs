@@ -1,12 +1,13 @@
 using AddisEats.Api.Models;
 using AddisEats.Api.DTOs;
+using AddisEats.Api.Common;
 
 namespace AddisEats.Api.Services.OrderServices;
 
 public interface IOrderService
 {
     Order? GetById(int id);
-    Order CreateOrder(CreateOrderDTO createDTO);
+    Result<Order> CreateOrder(CreateOrderDTO createDTO); //we wont access order directly but result.order!?
     
     bool UpdateStatus(int id, OrderStatus status);
 }

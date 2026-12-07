@@ -38,7 +38,19 @@ public class OrderController : ControllerBase
     [HttpPost()] //the data it takes is object*
     public IActionResult CreateOrder([FromBody] CreateOrderDTO createDTO)  //annotation=FromBody*: bc we get z data from json body //commonly used for POST, PUT
     {        
-        var order = _orderService.CreateOrder(createDTO);
+        //var order = _orderService.CreateOrder(createDTO);
+        var result = _orderService.CreateOrder(createDTO);
+        
+        if(!result.IsSuccess)
+        {
+            return Problem(  //built in ?
+                title: result.Error!.Message,
+                statusCode: result.Error.Status
+            );
+        }
+
+        var order = result.Value!; // ie the new o passed //!  : tells the compiler that Value is not null when IsSuccess is true.
+
         return CreatedAtAction(
             nameof(GetById), 
             new {id = order.Id },

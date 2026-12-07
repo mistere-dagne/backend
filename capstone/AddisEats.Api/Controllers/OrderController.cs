@@ -46,6 +46,7 @@ public class OrderController : ControllerBase
             );
         //we instead say can say: return Ok(order) - but rembr we need to send perfect status code and ok=200 but for created = 201 -so  better use z new function above!
     }
+    //see our post method takes createorderDTO as parameter - what fields? - lets do put validations
     
     [HttpPatch("{id:int}/status")]
     public IActionResult UpdateStatus(int id, [FromBody] OrderStatusDTO updateDTO)

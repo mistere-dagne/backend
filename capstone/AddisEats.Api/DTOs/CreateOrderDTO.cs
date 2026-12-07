@@ -27,7 +27,28 @@ public record CreateOrderDTO (
 
     [Required(ErrorMessage="Total amount is required.")]
     [ETBAmount] //custom
-    decimal TotalAmount
+    decimal TotalAmount,
 
     //it returns 400 if input is not valid 
-);
+
+    //in the above : each annotation checks one property independently. BUT  what if a validation rule depends on two properties? -> The problem IValidatableObject solves!
+    //* Property-level validation vs Whole-object validation
+
+    bool IsScheduled,
+    DateTime? ScheduledFor  
+    //imagine an order with these 2 properties ,Its invalid if the customer says they want to schedule an order but doesn't provide a date- This is a cross-field validation rule: connects two properties
+
+) : IValidatableObject  //our record implements the validation interface //ie refers that his record supports whole-object validation
+{
+    public IEnumerable<ValidationResult> Validate(  //method called to check our cross-field value 
+        ValidationContext validationContext)
+    {
+        if (IsScheduled && ScheduledFor is null)
+        {
+            yield return new ValidationResult(  //reports a validtaion error
+                "A time is required.",
+                new[] { nameof(ScheduledFor) } //tells which field the error belongs to
+            );
+        }
+    }
+}

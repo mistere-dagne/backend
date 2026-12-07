@@ -76,7 +76,11 @@ Accept: application/json
 GET {{host}}/api/orders/9999
 Accept: application/json
 
-// changed z namings based on the conventions
+### Unknown query parameter (should be ignored)
+GET {{host}}/api/v1/restaurants?name=Lucy&unknown=test
+
+### Normal filtering
+GET {{host}}/api/v1/restaurants?name=Lucy
 
 
 

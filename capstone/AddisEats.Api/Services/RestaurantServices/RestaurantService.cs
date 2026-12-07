@@ -32,7 +32,17 @@ public class RestaurantService : IRestaurantService   //implementation of interf
 
         var totalCount = restaurants.Count;
 
-        var toReturn = restaurants
+        var sortedRestaurants = query.Sort?.ToLowerInvariant() switch
+        {
+            "name" => restaurants.OrderBy(r => r.Name),
+            "-name" => restaurants.OrderByDescending(r => r.Name),
+            "address" => restaurants.OrderBy(r => r.Address),
+            "-address" => restaurants.OrderByDescending(r => r.Address),
+            _ => restaurants.OrderBy(r => r.Name) //default
+        };
+
+
+        var toReturn = sortedRestaurants
         .Skip((page - 1) * limit)
         .Take(limit)
         .ToList();

@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace AddisEats.Api.Controllers;
 
 [ApiController]
-[Route("api/v1/[controller]")]
+[Route("api/v1/orders")]  // naming rules
 public class OrderController : ControllerBase
 {
     // dependency injection

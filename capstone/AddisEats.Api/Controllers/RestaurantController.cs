@@ -8,7 +8,7 @@ using AddisEats.Api.DTOs;
 namespace AddisEats.Api.Controllers;
 
 [ApiController] //annotation refrencing that this class is controller's
-[Route("api/v1/[controller]")] //endpoints need route
+[Route("api/v1/restaurants")] // naming conventions
 
 public class RestaurantController : ControllerBase  //implementation
 {
@@ -28,7 +28,7 @@ public class RestaurantController : ControllerBase  //implementation
         
         if (restaurant==null)
         {
-            return NotFound(); //400
+            return NotFound(); //404
         }
         
         return Ok(restaurant.ToDTO()); //ok wz response body 

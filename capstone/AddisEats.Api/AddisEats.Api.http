@@ -1,47 +1,47 @@
 @host = http://localhost:5066
 
 ### 1. Get all restaurants
-GET {{host}}/api/v1/Restaurant
+GET {{host}}/api/v1/restaurants
 Accept: application/json
 
 ### 2. Filter restaurants by address
-GET {{host}}/api/v1/Restaurant?address=Bole
+GET {{host}}/api/v1/restaurants?address=Bole
 Accept: application/json
 
 ### 3. Filter and paginate restaurants
-GET {{host}}/api/v1/Restaurant?address=Bole&page=1&pageSize=5
+GET {{host}}/api/v1/restaurants?address=Bole&page=1&pageSize=5
 Accept: application/json
 
 ### 4. Get restaurants - page 2
-GET {{host}}/api/v1/Restaurant?page=2&pageSize=5
+GET {{host}}/api/v1/restaurants?page=2&pageSize=5
 Accept: application/json
 
 ### 5. Get restaurant by ID
-GET {{host}}/api/v1/Restaurant/1
+GET {{host}}/api/v1/restaurants/1
 Accept: application/json
 
 ### 6. Restaurant not found
-GET {{host}}/api/v1/Restaurant/9999
+GET {{host}}/api/v1/restaurants/9999
 Accept: application/json
 
 ### 7. Test invalid ID - route constraint
-GET {{host}}/api/v1/Restaurant/abc
+GET {{host}}/api/v1/restaurants/abc
 Accept: application/json
 
 ### 8. Get restaurant menu
-GET {{host}}/api/v1/Restaurant/1/menu
+GET {{host}}/api/v1/restaurants/1/menu
 Accept: application/json
 
 ### 9. Filter menu by category
-GET {{host}}/api/v1/Restaurant/1/menu?category=Main%20Course
+GET {{host}}/api/v1/restaurants/1/menu?category=Main%20Course
 Accept: application/json
 
 ### 10. Menu for nonexistent restaurant
-GET {{host}}/api/v1/Restaurant/9999/menu
+GET {{host}}/api/v1/restaurants/9999/menu
 Accept: application/json
 
 ### 11. Create an order
-POST {{host}}/api/Order
+POST {{host}}/api/orders
 Content-Type: application/json
 Accept: application/json
 
@@ -56,11 +56,11 @@ Accept: application/json
 }
 
 ### 12. Get order by ID
-GET {{host}}/api/Order/1
+GET {{host}}/api/orders/1
 Accept: application/json
 
 ### 13. Update order status
-PATCH {{host}}/api/Order/1/status
+PATCH {{host}}/api/orders/1/status
 Content-Type: application/json
 Accept: application/json
 
@@ -69,12 +69,14 @@ Accept: application/json
 }
 
 ### 14. Get order after status update
-GET {{host}}/api/Order/1
+GET {{host}}/api/orders/1
 Accept: application/json
 
 ### 15. Order not found
-GET {{host}}/api/Order/9999
+GET {{host}}/api/orders/9999
 Accept: application/json
+
+// changed z namings based on the conventions
 
 
 

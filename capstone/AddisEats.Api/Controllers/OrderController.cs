@@ -23,7 +23,14 @@ public class OrderController : ControllerBase
         var order = _orderService.GetById(id);
         if (order == null)
         {
-            return NotFound();
+            return NotFound(new ProblemDetails
+            {
+                Type = "about:blank",
+                Title = "Order not found",
+                Status = 404,
+                Detail = $"Order with ID {id} was not found.",
+                Extensions = { ["code"] = "ORDER_NOT_FOUND" }
+            });
         }
         return Ok(order);
     }
@@ -47,7 +54,14 @@ public class OrderController : ControllerBase
 
         if (!updated)
         {
-            return NotFound();
+            return NotFound(new ProblemDetails
+        {
+            Type = "about:blank",
+            Title = "Order not found",
+            Status = 404,
+            Detail = $"Order with ID {id} was not found.",
+            Extensions = { ["code"] = "ORDER_NOT_FOUND" }
+        });
         }
 
         return Ok(_orderService.GetById(id));

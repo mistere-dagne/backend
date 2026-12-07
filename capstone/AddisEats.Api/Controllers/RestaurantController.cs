@@ -28,7 +28,14 @@ public class RestaurantController : ControllerBase  //implementation
         
         if (restaurant==null)
         {
-            return NotFound(); //404
+            return NotFound(new ProblemDetails
+            {
+                Type = "about:blank",
+                Title = "Restaurant not found",
+                Status = 404,
+                Detail = $"Restaurant with ID {id} was not found.",
+                Extensions = { ["code"] = "RESTAURANT_NOT_FOUND" }
+            }); 
         }
         
         return Ok(restaurant.ToDTO()); //ok wz response body 
@@ -51,7 +58,15 @@ public class RestaurantController : ControllerBase  //implementation
     {
         if (_restaurantService.GetById(id) is null)
         {
-            return NotFound();
+            return NotFound( new ProblemDetails
+            {
+                Type = "about:blank",
+                Title = "Restaurant not found",
+                Status = 404,
+                Detail = $"Restaurant with ID {id} was not found.",
+                Extensions = { ["code"] = "RESTAURANT_NOT_FOUND" }
+            }
+            );
         }
 
         var items = _menuItemService.ForRestaurant(id, category)

@@ -39,6 +39,9 @@ builder.Services.AddControllers()
 
             problemDetails.Extensions["code"] = "VALIDATION_FAILED";
 
+            problemDetails.Extensions["traceId"] =
+            context.HttpContext.TraceIdentifier;
+
             return new BadRequestObjectResult(problemDetails);
         };
     });

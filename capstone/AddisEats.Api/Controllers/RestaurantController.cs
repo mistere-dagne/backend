@@ -34,7 +34,8 @@ public class RestaurantController : ControllerBase  //implementation
                 Title = "Restaurant not found",
                 Status = 404,
                 Detail = $"Restaurant with ID {id} was not found.",
-                Extensions = { ["code"] = "RESTAURANT_NOT_FOUND" }
+                Extensions = { ["code"] = "RESTAURANT_NOT_FOUND",
+                                ["traceId"] = HttpContext.TraceIdentifier }
             }); 
         }
         
@@ -64,7 +65,8 @@ public class RestaurantController : ControllerBase  //implementation
                 Title = "Restaurant not found",
                 Status = 404,
                 Detail = $"Restaurant with ID {id} was not found.",
-                Extensions = { ["code"] = "RESTAURANT_NOT_FOUND" }
+                Extensions = { ["code"] = "RESTAURANT_NOT_FOUND",
+                                ["traceId"] = HttpContext.TraceIdentifier }
             }
             );
         }

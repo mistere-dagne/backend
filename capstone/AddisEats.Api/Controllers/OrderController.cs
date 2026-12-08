@@ -29,7 +29,10 @@ public class OrderController : ControllerBase
                 Title = "Order not found",
                 Status = 404,
                 Detail = $"Order with ID {id} was not found.",
-                Extensions = { ["code"] = "ORDER_NOT_FOUND" }
+                Extensions = { 
+                        ["code"] = "ORDER_NOT_FOUND",
+                        ["traceId"] = HttpContext.TraceIdentifier
+                          }
             });
         }
         return Ok(order);
@@ -50,6 +53,8 @@ public class OrderController : ControllerBase
             };
 
             problemDetails.Extensions["code"] = result.Error.Code; // bc .net 8 dont support >5 parameters?
+
+            problemDetails.Extensions["traceId"] = HttpContext.TraceIdentifier;
 
             return new ObjectResult(problemDetails)
             {
@@ -81,7 +86,8 @@ public class OrderController : ControllerBase
             Title = "Order not found",
             Status = 404,
             Detail = $"Order with ID {id} was not found.",
-            Extensions = { ["code"] = "ORDER_NOT_FOUND" }
+            Extensions = { ["code"] = "ORDER_NOT_FOUND",
+                            ["traceId"] = HttpContext.TraceIdentifier }
         });
         }
 

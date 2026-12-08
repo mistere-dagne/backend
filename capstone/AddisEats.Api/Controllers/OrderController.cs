@@ -43,10 +43,18 @@ public class OrderController : ControllerBase
         
         if(!result.IsSuccess)
         {
-            return Problem(  //built in ?
-                title: result.Error!.Message,
-                statusCode: result.Error.Status
-            );
+            var problemDetails = new ProblemDetails
+            {
+                Title = result.Error!.Message,
+                Status = result.Error.Status
+            };
+
+            problemDetails.Extensions["code"] = result.Error.Code; // bc .net 8 dont support >5 parameters?
+
+            return new ObjectResult(problemDetails)
+            {
+                StatusCode = result.Error.Status
+            };
         }
 
         var order = result.Value!; // ie the new o passed //!  : tells the compiler that Value is not null when IsSuccess is true.

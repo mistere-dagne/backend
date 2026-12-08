@@ -4,6 +4,7 @@ using AddisEats.Api.Services.OrderServices;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Mvc;
+using AddisEats.Api.Middleware;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -59,6 +60,8 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
+app.UseMiddleware<ExceptionHandlingMiddleware>();
+
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
@@ -70,7 +73,7 @@ app.UseHttpsRedirection();
 
 app.UseAuthorization();
 
-app.UseCors("frontend"); //ie policy name = fronend
+app.UseCors("frontend"); //ie policy name = frontend
 
 app.MapControllers();
 

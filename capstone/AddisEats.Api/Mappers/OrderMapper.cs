@@ -15,7 +15,9 @@ public static class OrderMapper
             DeliveryAddress = createDTO.DeliveryAddress,
             CustomerPhone = createDTO.CustomerPhone,
             Quantity = createDTO.Quantity,
-            TotalAmount = createDTO.TotalAmount
+            IsScheduled = createDTO.IsScheduled,
+            ScheduledFor = createDTO.ScheduledFor,
+
         };
     }
 }

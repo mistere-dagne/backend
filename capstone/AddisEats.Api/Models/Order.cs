@@ -11,5 +11,8 @@ public class Order
     public int Quantity { get; set; } 
     public decimal TotalAmount { get; set; } 
     public OrderStatus Status { get; set; } = OrderStatus.Pending;
+//forgot to add these
+    public bool IsScheduled { get; set; }
+    public DateTime? ScheduledFor { get; set; }
 
 }

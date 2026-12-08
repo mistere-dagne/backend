@@ -3,6 +3,7 @@ using AddisEats.Api.DTOs;
 using AddisEats.Api.Mappers;
 using AddisEats.Api.Common;
 using AddisEats.Api.Services.RestaurantServices;
+using AddisEats.Api.Services.MenuItemServices; //to inject z service here
 
 namespace AddisEats.Api.Services.OrderServices;
 
@@ -17,9 +18,12 @@ public class OrderService : IOrderService
     //why? ->   what if we create an order on a non existing restaurant?case, we need to check first , thus bring restaurant from IRestaurantService(3 methods , we can use z GetById method to know z existence in our case, so lets reuse it *REUSABILITY) 
     //thus when ever u wnat to use any service interface -> inject it -> since its already registered in programcs u can use it anywhere
     private readonly IRestaurantService _restaurantService;
-    public OrderService(IRestaurantService restaurantService)
+    private readonly IMenuItemService _menuItemService; //add a dependency
+    public OrderService(IRestaurantService restaurantService,
+       IMenuItemService menuItemService)
     {
         _restaurantService = restaurantService;
+        _menuItemService = menuItemService;  //
     }
     //now since we dependency injected we can use z GetById method by: _restaurantService.GetById - in ccreate order function
 
@@ -35,7 +39,7 @@ public class OrderService : IOrderService
         
         if (restaurant is null)
         {
-            return Result<Order>.Fail("RESTAURANT_NOT_FOUND", "The selected restaurant is doesn't exist", 404);
+            return Result<Order>.Fail("RESTAURANT_NOT_FOUND", "The selected restaurant doesn't exist", 404);
         }
         
         if (!restaurant.IsActive)
@@ -43,7 +47,31 @@ public class OrderService : IOrderService
             return Result<Order>.Fail("RESTAURANT_NOT_ACTIVE", "The selected restaurant is not active", 409);
         }      //we sent to fail (in both) - so then fail takes z data, prepares error, and then return a result
 
+        //now we add 2 more buisness rules regarding menu items
+        var menuItem = _menuItemService.GetById(createDTO.MenuItemId);
+
+        if (menuItem is null)
+        {
+            return Result<Order>.Fail(
+                "MENU_ITEM_NOT_FOUND",
+                "The selected menu item does not exist.",
+                404
+            );
+        }
+
+        if (menuItem.RestaurantId != createDTO.RestaurantId)
+        {
+            return Result<Order>.Fail(
+                "MENU_ITEM_MISMATCH",
+                "The selected menu item does not belong to this restaurant.",
+                422
+            );
+        }
+
         var order = createDTO.ToOrder(); //bc mapper already transfers the request fields into the Order model.
+        
+        order.TotalAmount = menuItem.PriceWithVat * createDTO.Quantity;
+
         order.Id = _nextId++;
 
         _orders.Add(order);

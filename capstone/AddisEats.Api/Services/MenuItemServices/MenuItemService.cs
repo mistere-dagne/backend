@@ -16,4 +16,9 @@ public class MenuItemService : IMenuItemService
 
         return items;
     }
+
+    public MenuItem? GetById(int id)
+    {
+        return _menuItems.FirstOrDefault(m => m.Id == id);
+    }
 }

@@ -7,14 +7,16 @@ public record CreateOrderDTO (
     
     //annotation = data about field //write always before the field!
     
-    [Range(1, int.MaxValue, ErrorMessage = "Restaurant ID must be a postive integer.")]
+    [Range(1, int.MaxValue, ErrorMessage = "Restaurant ID must be a positive integer.")]
     int RestaurantId,
 
+    [Range(1, int.MaxValue, ErrorMessage = "Menu item ID must be a positive integer.")]
     int MenuItemId,
 
     [Required(ErrorMessage="Customer name is required.")]
     string CustomerName,
 
+    [Required(ErrorMessage = "Delivery address is required.")]
     [StringLength(60, MinimumLength = 1, ErrorMessage="Delivery address is required.")]
     string DeliveryAddress,
     
@@ -25,9 +27,7 @@ public record CreateOrderDTO (
     [Range(1,50, ErrorMessage= "Quantity must be between 1 and 50.")]
     int Quantity,
 
-    [Required(ErrorMessage="Total amount is required.")]
-    [ETBAmount] //custom
-    decimal TotalAmount,
+    // bc the client must not decide how much an order costs
 
     //it returns 400 if input is not valid 
 
@@ -35,8 +35,9 @@ public record CreateOrderDTO (
     //* Property-level validation vs Whole-object validation
 
     bool IsScheduled,
-    DateTime? ScheduledFor  
+    DateTime? ScheduledFor
     //imagine an order with these 2 properties ,Its invalid if the customer says they want to schedule an order but doesn't provide a date- This is a cross-field validation rule: connects two properties
+
 
 ) : IValidatableObject  //our record implements the validation interface //ie refers that his record supports whole-object validation
 {

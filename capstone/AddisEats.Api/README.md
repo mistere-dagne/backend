@@ -209,6 +209,7 @@ The API is configured to:
 - Menu items associated with restaurants.
 - In-memory data storage.
 
+
 ### Project Structure
 
 - `Controllers/` – Handles HTTP requests.
@@ -217,6 +218,140 @@ The API is configured to:
 - `DTOs/` – Contains data transfer objects.
 - `Mappers/` – Converts entities into DTOs.
 - `Data/` – Contains seed data.
+
+
+## Day 58 – Validation and Error Handling
+
+### Validation
+
+The API uses multiple validation layers:
+
+1. Route constraints validate resource identifiers.
+2. Model binding converts incoming request data.
+3. Data annotations validate individual DTO properties.
+4. Business rules validate application state.
+5. Database constraints protect persisted data.
+
+### Request Validation
+
+`CreateOrderDTO` uses:
+
+- `[Range]` to validate restaurant ID, menu item ID, and quantity.
+- `[Required]` to validate required customer information.
+- `[StringLength]` to validate delivery address.
+- `EthiopianMobileAttribute` to validate Ethiopian mobile numbers.
+- `IValidatableObject` to validate scheduled orders requiring a scheduled date.
+
+`AddRestaurantDTO` also validates required restaurant and owner information.
+
+ASP.NET Core's `[ApiController]` automatically returns HTTP 400 when model validation fails.
+
+The custom validation response includes:
+- `title`
+- `status`
+- `errors`
+- `code`
+- `traceId`
+
+### Custom Validation Attributes
+
+Two custom attributes were implemented:
+
+| Attribute | Purpose |
+|---|---|
+| `EthiopianMobileAttribute` | Validates Ethiopian mobile number formats |
+| `ETBAmountAttribute` | Requires a positive decimal amount with at most two decimal places |
+
+Validation tests:
+
+| Test | Expected result | Actual result |
+|---|---|---|
+| 0912345678 | Valid | Passed |
+| 0712345678 | Valid | Passed |
+| +251912345678 | Valid | Passed |
+| +251712345678 | Valid | Passed |
+| 123456789 | Invalid | Passed |
+| 0812345678 | Invalid | Passed |
+| +251812345678 | Invalid | Passed |
+| 091234567 | Invalid | Passed |
+| 480.505 ETB | Invalid | Passed |
+| 480.50 ETB | Valid | Passed |
+| 0 ETB | Invalid | Passed |
+| -1 ETB | Invalid | Passed |
+
+The ETB attribute was tested directly because the current API does not accept a client-provided monetary amount. Order totals are calculated by the server.
+
+### Business Rules and Result Pattern
+
+Expected business failures are returned through `Result<T>` and `Error`, rather than being treated as unexpected exceptions.
+
+Current business error codes include:
+
+| Error Code | HTTP Status | Meaning |
+|---|---:|---|
+| `RESTAURANT_NOT_FOUND` | 404 | Restaurant does not exist |
+| `RESTAURANT_NOT_ACTIVE` | 409 | Restaurant is not active |
+| `MENU_ITEM_NOT_FOUND` | 404 | Menu item does not exist |
+| `MENU_ITEM_MISMATCH` | 422 | Menu item does not belong to the selected restaurant |
+| `ORDER_NOT_FOUND` | 404 | Order does not exist |
+
+The controller converts failed results into ProblemDetails responses.
+
+### Server-Side Order Calculation
+
+The client submits the restaurant ID, menu item ID, and quantity.
+
+The server calculates the order total using the menu item's price, including VAT, multiplied by the requested quantity.
+
+The client cannot submit or control `TotalAmount`.
+
+### Global Exception Handling
+
+`ExceptionHandlingMiddleware` handles unexpected exceptions centrally.
+
+It:
+
+- Logs the exception and stack trace on the server.
+- Records the HTTP method, request path, and trace identifier.
+- Returns ProblemDetails responses.
+- Avoids exposing internal exception details for unexpected HTTP 500 errors.
+
+Current exception mappings:
+
+| Exception | HTTP Status | Error Code |
+|---|---:|---|
+| `ArgumentException` | 400 | `BAD_ARGUMENT` |
+| `UnauthorizedAccessException` | 403 | `FORBIDDEN` |
+| Other unhandled exceptions | 500 | `INTERNAL_ERROR` |
+
+The middleware is registered early in the HTTP request pipeline.
+
+### Error Response Structure
+
+API-generated validation and business error responses include a machine-readable error code and request trace identifier.
+
+Example structure:
+
+```json
+{
+  "title": "One or more validation errors occurred.",
+  "status": 400,
+  "errors": {
+    "CustomerPhone": [
+      "Enter a valid Ethiopian mobile number."
+    ]
+  },
+  "code": "VALIDATION_FAILED",
+  "traceId": "<request-trace-id>"
+}
+```
+
+The trace identifier helps correlate client errors with server logs.
+
+### Scope Limitations
+
+Payment gateway failures, TeleBirr payment declines, and database connectivity failures are not implemented integrations in the current project. They are not represented as completed API scenarios.
+
 
 ### Running the Project
 

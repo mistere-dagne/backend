@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="D:\IBT\backend(m4)\backend\capstone\AddisEats.Api\AddisEats.Api.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup><EnableProjectDataOnBuild>false</EnableProjectDataOnBuild>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+</Project>
+

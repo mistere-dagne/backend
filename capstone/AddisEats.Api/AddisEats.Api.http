@@ -1,47 +1,33 @@
+
 @host = http://localhost:5066
+
+### RESTAURANTS
 
 ### 1. Get all restaurants
 GET {{host}}/api/v1/restaurants
 Accept: application/json
 
-### 2. Filter restaurants by address
-GET {{host}}/api/v1/restaurants?address=Bole
-Accept: application/json
-
-### 3. Filter and paginate restaurants
-GET {{host}}/api/v1/restaurants?address=Bole&page=1&limit=5
-Accept: application/json
-
-### 4. Get restaurants - page 2
-GET {{host}}/api/v1/restaurants?page=2&limit=5
-Accept: application/json
-
-### 5. Get restaurant by ID
+### 2. Get restaurant by ID
 GET {{host}}/api/v1/restaurants/1
 Accept: application/json
 
-### 6. Restaurant not found
+### 3. Restaurant not found
 GET {{host}}/api/v1/restaurants/9999
 Accept: application/json
 
-### 7. Test invalid ID - route constraint
+### 4. Invalid route ID - should return 404
 GET {{host}}/api/v1/restaurants/abc
 Accept: application/json
 
-### 8. Get restaurant menu
+### 5. Get restaurant menu
 GET {{host}}/api/v1/restaurants/1/menu
 Accept: application/json
 
-### 9. Filter menu by category
-GET {{host}}/api/v1/restaurants/1/menu?category=Main%20Course
-Accept: application/json
 
-### 10. Menu for nonexistent restaurant
-GET {{host}}/api/v1/restaurants/9999/menu
-Accept: application/json
+### ORDERS
 
-### 11. Create an order
-POST {{host}}/api/orders
+### 6. Create valid order - server calculates total
+POST {{host}}/api/v1/orders
 Content-Type: application/json
 Accept: application/json
 
@@ -52,35 +38,75 @@ Accept: application/json
   "deliveryAddress": "Bole, Addis Ababa",
   "customerPhone": "0912345678",
   "quantity": 2,
-  "totalAmount": 500
+  "isScheduled": false,
+  "scheduledFor": null
 }
 
-### 12. Get order by ID
-GET {{host}}/api/orders/1
+### 7. Get order by ID
+GET {{host}}/api/v1/orders/1
 Accept: application/json
 
-### 13. Update order status
-PATCH {{host}}/api/orders/1/status
+### 8. Order not found
+GET {{host}}/api/v1/orders/9999
+Accept: application/json
+
+### 9. Invalid phone - should return 400
+POST {{host}}/api/v1/orders
 Content-Type: application/json
 Accept: application/json
 
 {
-  "status": "Preparing"
+  "restaurantId": 1,
+  "menuItemId": 1,
+  "customerName": "Test Customer",
+  "deliveryAddress": "Bole, Addis Ababa",
+  "customerPhone": "123456789",
+  "quantity": 2,
+  "isScheduled": false
 }
 
-### 14. Get order after status update
-GET {{host}}/api/orders/1
+### 10. Scheduled order without time - should return 400
+POST {{host}}/api/v1/orders
+Content-Type: application/json
 Accept: application/json
 
-### 15. Order not found
-GET {{host}}/api/orders/9999
+{
+  "restaurantId": 1,
+  "menuItemId": 1,
+  "customerName": "Test Customer",
+  "deliveryAddress": "Bole, Addis Ababa",
+  "customerPhone": "0912345678",
+  "quantity": 2,
+  "isScheduled": true,
+  "scheduledFor": null
+}
+
+### 11. Invalid quantity - should return 400
+POST {{host}}/api/v1/orders
+Content-Type: application/json
 Accept: application/json
 
-### Unknown query parameter (should be ignored)
-GET {{host}}/api/v1/restaurants?name=Lucy&unknown=test
+{
+  "restaurantId": 1,
+  "menuItemId": 1,
+  "customerName": "Test Customer",
+  "deliveryAddress": "Bole, Addis Ababa",
+  "customerPhone": "0912345678",
+  "quantity": 0,
+  "isScheduled": false
+}
 
-### Normal filtering
-GET {{host}}/api/v1/restaurants?name=Lucy
+### 12. Restaurant does not exist - should return 404
+POST {{host}}/api/v1/orders
+Content-Type: application/json
+Accept: application/json
 
-
-
+{
+  "restaurantId": 9999,
+  "menuItemId": 1,
+  "customerName": "Test Customer",
+  "deliveryAddress": "Bole, Addis Ababa",
+  "customerPhone": "0912345678",
+  "quantity": 2,
+  "isScheduled": false
+}

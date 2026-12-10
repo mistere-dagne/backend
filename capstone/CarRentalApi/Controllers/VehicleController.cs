@@ -4,7 +4,7 @@ using CarRentalApi.DTOs;
 
 namespace CarRentalApi.Controllers;
 
-[Route("api/[controller]")]
+[Route("api/v1/vehicles")]
 [ApiController]
 public class VehicleController : ControllerBase
 {

@@ -30,4 +30,14 @@ public static class AgencyMapper
             agency.OwnerAddress
         );
     }
+
+    public static void UpdateEntity(Agency agency, AddAgencyDTO dto)
+    {
+        agency.Name = dto.Name;
+        agency.Address = dto.Address;
+        agency.PhoneNumber = dto.PhoneNumber;
+        agency.Email = dto.Email;
+        agency.OwnerName = dto.OwnerName;
+        agency.OwnerAddress = dto.OwnerAddress;
+    }
 }

@@ -1,5 +1,6 @@
 using CarRentalApi.Services.Vehicle;
 using CarRentalApi.Services.Customer;
+using CarRentalApi.Services.Agency;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -11,6 +12,7 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddScoped<IVehicleService, VehicleService>();
 builder.Services.AddScoped<ICustomerService, CustomerService>();
+builder.Services.AddScoped<IAgencyService, AgencyService>();
 
 var app = builder.Build();
 

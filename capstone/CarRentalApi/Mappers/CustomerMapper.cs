@@ -30,4 +30,14 @@ public static class CustomerMapper
             customer.NationalId
         );
     }
+
+        public static void UpdateEntity(Customer customer, AddCustomerDTO dto)
+    {
+        customer.FirstName = dto.FirstName;
+        customer.LastName = dto.LastName;
+        customer.Address = dto.Address;
+        customer.PhoneNumber = dto.PhoneNumber;
+        customer.Email = dto.Email;
+        customer.NationalId = dto.NationalId;
+    }
 }

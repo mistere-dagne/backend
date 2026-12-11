@@ -23,7 +23,7 @@ public class RentalController : ControllerBase
         return Ok(rentals);
     }
 
-    [HttpGet("{id}")]
+    [HttpGet("{id:int:min(1)}")]
     public ActionResult<RentalResponseDTO> GetById(int id)
     {
         var rental = _rentalService.GetById(id);
@@ -48,7 +48,7 @@ public class RentalController : ControllerBase
             );
     }
 
-    [HttpPut("{id}")]
+    [HttpPut("{id:int:min(1)}")]
     public ActionResult<RentalResponseDTO> Update(int id, AddRentalDTO dto)
     {
             var rental = _rentalService.Update(id, dto);
@@ -61,7 +61,7 @@ public class RentalController : ControllerBase
             return Ok(rental);
     }
 
-    [HttpDelete("{id}")]
+    [HttpDelete("{id:int:min(1)}")]
     public IActionResult Delete(int id)
     {
         var deleted = _rentalService.Delete(id);

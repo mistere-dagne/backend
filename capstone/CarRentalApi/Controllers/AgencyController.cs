@@ -23,7 +23,7 @@ public class AgencyController : ControllerBase
         return Ok(agencies);
     }
 
-    [HttpGet("{id}")]
+    [HttpGet("{id:int:min(1)}")] // route constraint
     public ActionResult<AgencyResponseDTO> GetById(int id)
     {
         var agency = _agencyService.GetById(id);
@@ -48,7 +48,7 @@ public class AgencyController : ControllerBase
         );
     }
 
-    [HttpPut("{id}")]
+    [HttpPut("{id:int:min(1)}")]
     public ActionResult<AgencyResponseDTO> Update(
         int id,
         AddAgencyDTO dto)
@@ -63,7 +63,7 @@ public class AgencyController : ControllerBase
         return Ok(agency);
     }
 
-    [HttpDelete("{id}")]
+    [HttpDelete("{id:int:min(1)}")]
     public IActionResult Delete(int id)
     {
         var deleted = _agencyService.Delete(id);

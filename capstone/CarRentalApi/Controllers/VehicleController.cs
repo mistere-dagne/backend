@@ -26,7 +26,7 @@ public class VehicleController : ControllerBase
     }
 
     //2nd end point 
-    [HttpGet("{id}")]
+    [HttpGet("{id:int:min(1)}")]
     public ActionResult<VehicleResponseDTO> GetById(int id)
     {
         var vehicle = _vehicleService.GetById(id);
@@ -54,7 +54,7 @@ public class VehicleController : ControllerBase
 
     //4th
 
-    [HttpPut("{id}")]
+    [HttpPut("{id:int:min(1)}")]
     public ActionResult<VehicleResponseDTO> Update(int id, AddVehicleDTO dto)
     {
         var vehicle = _vehicleService.Update(id, dto);
@@ -69,7 +69,7 @@ public class VehicleController : ControllerBase
 
     //5th
 
-    [HttpDelete("{id}")]
+    [HttpDelete("{id:int:min(1)}")]
     public IActionResult Delete(int id)
     {
         var deleted = _vehicleService.Delete(id);

@@ -23,7 +23,7 @@ public class CustomerController : ControllerBase
         return Ok(customers);
     }
 
-    [HttpGet("{id}")]
+    [HttpGet("{id:int:min(1)}")]
     public ActionResult<CustomerResponseDTO> GetById(int id)
     {
         var customer = _customerService.GetById(id);
@@ -48,7 +48,7 @@ public class CustomerController : ControllerBase
         );
     }
 
-    [HttpPut("{id}")]
+    [HttpPut("{id:int:min(1)}")]
     public ActionResult<CustomerResponseDTO> Update(int id, AddCustomerDTO dto)
     {
         var customer = _customerService.Update(id, dto);
@@ -61,7 +61,7 @@ public class CustomerController : ControllerBase
         return Ok(customer);
     }
 
-    [HttpDelete("{id}")]
+    [HttpDelete("{id:int:min(1)}")]
     public IActionResult Delete(int id)
     {
         var deleted = _customerService.Delete(id);

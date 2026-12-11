@@ -1,14 +1,21 @@
 using CarRentalApi.Data.SeedData;
 using CarRentalApi.DTOs;
 using CarRentalApi.Mappers;
+using CarRentalApi.DTOs.Queries;
 
 namespace CarRentalApi.Services.Vehicle;
 
 public class VehicleService : IVehicleService
 {
-    public List<VehicleResponseDTO> GetAll()
-    {
-        return VehicleSeedData.Vehicles
+    public List<VehicleResponseDTO> GetAll(VehicleQuery query)
+    {   
+        var vehicles = VehicleSeedData.Vehicles
+            .Where(v => query.AgencyId == null || v.AgencyId == query.AgencyId)
+            .Where(v => string.IsNullOrWhiteSpace(query.Brand) ||
+                        v.Brand.Contains(query.Brand, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+
+        return vehicles
             .Select(VehicleMapper.ToResponse)
             .ToList();
     }

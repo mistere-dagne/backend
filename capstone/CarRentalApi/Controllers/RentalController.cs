@@ -1,6 +1,7 @@
 using CarRentalApi.DTOs;
 using CarRentalApi.Services.Rental;
 using Microsoft.AspNetCore.Mvc;
+using CarRentalApi.DTOs.Queries;
 
 namespace CarRentalApi.Controllers;
 
@@ -16,9 +17,9 @@ public class RentalController : ControllerBase
     }
 
     [HttpGet]
-    public ActionResult<List<RentalResponseDTO>> GetAll()
+    public ActionResult<List<RentalResponseDTO>> GetAll([FromQuery] RentalQuery query)
     {
-        var rentals = _rentalService.GetAll();
+        var rentals = _rentalService.GetAll(query);
 
         return Ok(rentals);
     }

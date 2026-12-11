@@ -1,10 +1,11 @@
 using CarRentalApi.DTOs;
+using CarRentalApi.DTOs.Queries;
 
 namespace CarRentalApi.Services.Rental;
 
 public interface IRentalService
 {
-    List<RentalResponseDTO> GetAll();
+    List<RentalResponseDTO> GetAll(RentalQuery query);
 
     RentalResponseDTO? GetById(int id);
 

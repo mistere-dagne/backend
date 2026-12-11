@@ -1,6 +1,7 @@
 using CarRentalApi.Services.Vehicle;
 using Microsoft.AspNetCore.Mvc;
 using CarRentalApi.DTOs;
+using CarRentalApi.DTOs.Queries;
 
 namespace CarRentalApi.Controllers;
 
@@ -18,9 +19,9 @@ public class VehicleController : ControllerBase
 
     //1st end point
     [HttpGet]
-    public ActionResult<List<VehicleResponseDTO>> GetAll()
+    public ActionResult<List<VehicleResponseDTO>> GetAll([FromQuery] VehicleQuery query)
     {
-        var vehicles = _vehicleService.GetAll();
+        var vehicles = _vehicleService.GetAll(query);
 
         return Ok(vehicles);
     }

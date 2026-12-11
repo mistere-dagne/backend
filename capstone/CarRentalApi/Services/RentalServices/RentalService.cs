@@ -2,14 +2,24 @@ using CarRentalApi.Data.SeedData;
 using CarRentalApi.DTOs;
 using CarRentalApi.Mappers;
 using CarRentalApi.Models;
+using CarRentalApi.DTOs.Queries;
 
 namespace CarRentalApi.Services.Rental;
 
 public class RentalService : IRentalService
 {
-    public List<RentalResponseDTO> GetAll()
-    {
-        return RentalSeedData.Rentals
+    public List<RentalResponseDTO> GetAll(RentalQuery query)
+    {   
+        var rentals = RentalSeedData.Rentals
+            .Where(r => query.CustomerId == null ||
+                        r.CustomerId == query.CustomerId)
+            .Where(r => query.VehicleId == null ||
+                        r.VehicleId == query.VehicleId)
+            .Where(r => query.Status == null ||
+                        r.Status == query.Status)
+            .ToList();
+
+        return rentals
             .Select(RentalMapper.ToResponse)
             .ToList();
     }

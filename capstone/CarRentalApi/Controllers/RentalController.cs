@@ -1,0 +1,76 @@
+using CarRentalApi.DTOs;
+using CarRentalApi.Services.Rental;
+using Microsoft.AspNetCore.Mvc;
+
+namespace CarRentalApi.Controllers;
+
+[Route("api/v1/rentals")]
+[ApiController]
+public class RentalController : ControllerBase
+{
+    private readonly IRentalService _rentalService;
+
+    public RentalController(IRentalService rentalService)
+    {
+        _rentalService = rentalService;
+    }
+
+    [HttpGet]
+    public ActionResult<List<RentalResponseDTO>> GetAll()
+    {
+        var rentals = _rentalService.GetAll();
+
+        return Ok(rentals);
+    }
+
+    [HttpGet("{id}")]
+    public ActionResult<RentalResponseDTO> GetById(int id)
+    {
+        var rental = _rentalService.GetById(id);
+
+        if (rental == null)
+        {
+            return NotFound();
+        }
+
+        return Ok(rental);
+    }
+
+    [HttpPost]
+    public ActionResult<RentalResponseDTO> Add(AddRentalDTO dto)
+    {
+            var rental = _rentalService.Add(dto);
+
+            return CreatedAtAction(
+                nameof(GetById),
+                new { id = rental.Id },
+                rental
+            );
+    }
+
+    [HttpPut("{id}")]
+    public ActionResult<RentalResponseDTO> Update(int id, AddRentalDTO dto)
+    {
+            var rental = _rentalService.Update(id, dto);
+
+            if (rental == null)
+            {
+                return NotFound();
+            }
+
+            return Ok(rental);
+    }
+
+    [HttpDelete("{id}")]
+    public IActionResult Delete(int id)
+    {
+        var deleted = _rentalService.Delete(id);
+
+        if (!deleted)
+        {
+            return NotFound();
+        }
+
+        return NoContent();
+    }
+}

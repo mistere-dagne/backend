@@ -70,6 +70,7 @@ var app = builder.Build();
 // requests enter from top to bottom; VS responses unwind from bottom to top
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 // register z conventional middlewares we did
+app.UseMiddleware<CorrelationIdMiddleware>();
 app.UseMiddleware<RequestTimingMiddleware>();
 
 /* think of middleware like - security guard / airport procedure ; 

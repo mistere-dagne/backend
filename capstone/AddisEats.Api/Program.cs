@@ -25,6 +25,7 @@ builder.Services.AddControllers()
         );
     });
 
+    // Customize the automatic response returned when model validation fails.
     builder.Services.Configure<ApiBehaviorOptions>(options =>
     {
         options.InvalidModelStateResponseFactory = context =>
@@ -46,13 +47,14 @@ builder.Services.AddControllers()
         };
     });
 
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
+// Register Swagger/OpenAPI services. //Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+// Register application services using scoped 
 builder.Services.AddScoped<IRestaurantService, RestaurantService>(); //service registration
 builder.Services.AddScoped<IMenuItemService, MenuItemService>();
 builder.Services.AddScoped<IOrderService, OrderService>();
-//adding CORS config (cross origin resource sharing) - used in frontend integration?
+// Configure the CORS policy for the frontend
 builder.Services.AddCors(options => 
     options.AddPolicy("frontend", policy =>
         policy.WithOrigins("http://localhost:3000")  //we can also say (*) -to say accept anything not a specific port
@@ -63,6 +65,9 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
+// Custom conventional middleware.
+// Order matters!
+// requests enter from top to bottom; VS responses unwind from bottom to top
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 
 /* think of middleware like - security guard / airport procedure ; 
@@ -72,11 +77,11 @@ app.UseMiddleware<ExceptionHandlingMiddleware>();
 - lets do our own middleware 
 on program.cs
 */
+
 // Demonstration: Inline middleware : defined directly in Program.cs
 // vs convention-based middleware: requires a separate class
 
-// lets create custom inline middleware
-// 1 
+// 1st inline middleware
 app.Use( //when doing/adding custom middleware , - but rare case bc we mostly use pre-configured ones
     async (context, next) => //commonly middleware needs 2 things/parameters: context & next , .net bydefault gives u ?
     /*
@@ -105,18 +110,24 @@ app.Use(async (context, next) =>
 });
 
 // Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
+if (app.Environment.IsDevelopment())    // Enable Swagger only in the Development environment
 {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
 
-app.UseHttpsRedirection();
+app.UseHttpsRedirection();  // Redirect HTTP requests to HTTP
+
+app.UseRouting();   // Match incoming requests to their endpoints.
+
+app.UseCors("frontend");    // Apply the configured CORS policy
+
+app.UseAuthentication();
 
 app.UseAuthorization();
 
 app.UseCors("frontend"); //ie policy name = frontend
 
-app.MapControllers();
+app.MapControllers();   // Map controller endpoints
 
 app.Run();

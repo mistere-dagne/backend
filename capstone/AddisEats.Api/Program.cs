@@ -65,6 +65,45 @@ var app = builder.Build();
 
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 
+/* think of middleware like - security guard / airport procedure ; 
+- is a component that inspects requests and passes ; 
+- one middleware must finish before continuing to other middleware runs  *ORDER MATTERS 
+- also the response goes through the same path (but on reverse)
+- lets do our own middleware 
+on program.cs
+*/
+// Demonstration: Inline middleware : defined directly in Program.cs
+// vs convention-based middleware: requires a separate class
+
+// lets create custom inline middleware
+// 1 
+app.Use( //when doing/adding custom middleware , - but rare case bc we mostly use pre-configured ones
+    async (context, next) => //commonly middleware needs 2 things/parameters: context & next , .net bydefault gives u ?
+    /*
+    - context: data or info about the request, by default in dotnet?
+    - request delegate(next): after z middleware finishes its own work , for whom it gives the que to? (*where we decide) ; useing built in class called request delegate? 
+    */
+{
+    // Runs when the HTTP request enters this middleware.
+    Console.WriteLine("The request is coming in.");
+
+    // then passes execution to the next middleware and waits for it to complete
+    await next(context);
+    // from here it immediately goes to the next middleware , ie. * it jumps anything after next ! - thus used as a divider?
+
+    // This runs during reverse , and then also jumps anything after next 
+    Console.WriteLine("The request is still going out.");
+});
+// 2nd middlware (for clearer demo)
+app.Use(async (context, next) =>
+{
+    Console.WriteLine("The request is still coming in.");
+
+    await next(context);
+
+    Console.WriteLine("The request is going out.");
+});
+
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {

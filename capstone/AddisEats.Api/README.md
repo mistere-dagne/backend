@@ -353,6 +353,68 @@ The trace identifier helps correlate client errors with server logs.
 Payment gateway failures, TeleBirr payment declines, and database connectivity failures are not implemented integrations in the current project. They are not represented as completed API scenarios.
 
 
+
+## Day 59 – Middleware and HTTP Request Pipeline
+
+### Middleware Overview
+
+Middleware components process HTTP requests in the ASP.NET Core request pipeline.
+
+- Requests pass through middleware in registration order.
+- Responses return through middleware in reverse order.
+- Middleware can perform operations before and after calling the next component.
+- Middleware can short-circuit the pipeline by not calling the next component.
+
+### Middleware Implementations
+
+| Middleware | Responsibility |
+|---|---|
+| `ExceptionHandlingMiddleware` | Handles unhandled exceptions and returns standardized ProblemDetails responses. |
+| `CorrelationIdMiddleware` | Reads or generates a correlation ID, stores it in `HttpContext.TraceIdentifier`, and returns it in the response header. |
+| `RequestTimingMiddleware` | Measures request processing time and logs the method, path, status code, and elapsed milliseconds. |
+
+### Inline Middleware
+
+Two inline middleware components were added in `Program.cs` following the instructor's demonstration.
+
+They demonstrate incoming request execution and reverse response execution.
+
+### Request Timing and Logging
+
+`RequestTimingMiddleware` uses `Stopwatch` to measure the time taken by the downstream pipeline.
+
+| Condition | Log Level |
+|---|---|
+| More than 1000 ms | Warning |
+| 1000 ms or less | Information |
+
+The correlation ID is added to the logging scope so downstream log entries can be associated with the same request.
+
+### Pipeline Configuration
+
+The pipeline demonstrates:
+
+- Exception handling registered early.
+- Correlation ID before request timing.
+- Inline middleware execution.
+- Swagger in Development.
+- HTTPS redirection, routing, and CORS.
+
+Middleware registration order determines request execution order and response unwinding.
+
+### Testing
+
+The API was run and tested using Swagger and HTTP requests.
+
+Verified behavior:
+
+- Inline middleware executes in the expected order.
+- Request timing logs include method, path, status code, and duration.
+- Slow requests produce warnings.
+- Faster requests produce information logs.
+- Requests returning 404 are also timed.
+
+
 ### Running the Project
 
 ```bash
@@ -368,5 +430,3 @@ Swagger UI is available at:
 `http://localhost:5066/swagger`
 
 ---
-
-*This documentation describes the current Addis Eats API implementation and its REST API design conventions.*

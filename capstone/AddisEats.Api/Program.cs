@@ -69,6 +69,8 @@ var app = builder.Build();
 // Order matters!
 // requests enter from top to bottom; VS responses unwind from bottom to top
 app.UseMiddleware<ExceptionHandlingMiddleware>();
+// register z conventional middlewares we did
+app.UseMiddleware<RequestTimingMiddleware>();
 
 /* think of middleware like - security guard / airport procedure ; 
 - is a component that inspects requests and passes ; 

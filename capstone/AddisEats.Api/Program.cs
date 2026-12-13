@@ -68,10 +68,9 @@ var app = builder.Build();
 // Custom conventional middleware.
 // Order matters!
 // requests enter from top to bottom; VS responses unwind from bottom to top
-app.UseMiddleware<ExceptionHandlingMiddleware>();
-// register z conventional middlewares we did
-app.UseMiddleware<CorrelationIdMiddleware>();
-app.UseMiddleware<RequestTimingMiddleware>();
+app.UseMiddleware<ExceptionHandlingMiddleware>();   // Handles unhandled exceptions
+app.UseMiddleware<CorrelationIdMiddleware>();   // Identifies each request
+app.UseMiddleware<RequestTimingMiddleware>();   // Logs request duration and status
 
 /* think of middleware like - security guard / airport procedure ; 
 - is a component that inspects requests and passes ; 
@@ -128,8 +127,6 @@ app.UseCors("frontend");    // Apply the configured CORS policy
 app.UseAuthentication();
 
 app.UseAuthorization();
-
-app.UseCors("frontend"); //ie policy name = frontend
 
 app.MapControllers();   // Map controller endpoints
 

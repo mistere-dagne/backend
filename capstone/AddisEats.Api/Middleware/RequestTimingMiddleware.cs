@@ -54,9 +54,7 @@ public class RequestTimingMiddleware
     /*
     what this middleware does:
         in swagger when i send a request, 
-        till z server processes and return the request , 
-        how much time it took - so i wanted for it to tell me , 
-        so what it does is : it takes requests holds and starts timer , 
+        it takes requests holds and starts timer , 
         when the response arrives , stops z timer and record z time 
         and sends it as the in header of z response / info
     */

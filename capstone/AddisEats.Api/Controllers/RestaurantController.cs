@@ -22,6 +22,10 @@ public class RestaurantController : ControllerBase  //implementation
     
     //now our end points :
     [HttpGet("{id:int:min(1)}")] //added constraint
+    
+    [ProducesResponseType(typeof(RestaurantDTO), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    
     public IActionResult GetRestaurantById (int id)  //returns anything
     {
         var restaurant= _restaurantService.GetById(id); //calls and put on z var
@@ -43,6 +47,9 @@ public class RestaurantController : ControllerBase  //implementation
     }
 
     [HttpGet()]
+
+    [ProducesResponseType(typeof(PaginatedResultDTO<RestaurantDTO>), StatusCodes.Status200OK)]
+
     public IActionResult GetAllRestaurants([FromQuery] RestaurantQuery query) //queries //default values(incase not sent from frontend)
     {
         var restaurants = _restaurantService.GetAll(query);
@@ -55,6 +62,10 @@ public class RestaurantController : ControllerBase  //implementation
 
     //lets add one more endpoint
     [HttpGet("{id:int:min(1)}/menu")] //constraint
+
+    [ProducesResponseType(typeof(List<MenuItemDTO>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+
     public IActionResult GetMenu(int id, [FromQuery] string? category)
     {
         if (_restaurantService.GetById(id) is null)
@@ -80,6 +91,10 @@ public class RestaurantController : ControllerBase  //implementation
 
     // one more endpoint - day57 inclass
     [HttpPost()]
+    
+    [ProducesResponseType(typeof(RestaurantDTO), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+
     public IActionResult AddRestaurant([FromBody] AddRestaurantDTO addDTO)  //annotation=FromBody*: bc we get z data from json body //commonly used for POST, PUT
     {        
         var restaurant = _restaurantService.AddRestaurant(addDTO);

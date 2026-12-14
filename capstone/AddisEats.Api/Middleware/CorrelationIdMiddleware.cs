@@ -40,7 +40,12 @@ public class CorrelationIdMiddleware
         using (_logger.BeginScope(  // * BeginScope - used to add new log?
             new Dictionary<string, object>
             {
-                ["CorrelationId"] = correlationId  //set as a dictionary in the logger 
+                ["CorrelationId"] = correlationId, //set as a dictionary in the logger 
+
+                ["Path"] = context.Request.Path.Value!  // Add the correlation ID and request path to the logging scope.
+                // btw ! is the null-forgiving operator - says ' I know this value is not null here; don't give me a nullable warning '
+
+            // thus OrderService does not need to receive HttpContext or manually retrieve the correlation ID. -> the logging scope supplies the request context.
             }))
         {
             await _next(context);   // call z next middleware

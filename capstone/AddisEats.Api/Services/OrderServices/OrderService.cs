@@ -19,11 +19,17 @@ public class OrderService : IOrderService
     //thus when ever u wnat to use any service interface -> inject it -> since its already registered in programcs u can use it anywhere
     private readonly IRestaurantService _restaurantService;
     private readonly IMenuItemService _menuItemService; //add a dependency
+    private readonly ILogger<OrderService> _logger;  // for logging information about order-related events
+    //  private readonly ILogger<T> _logger; -> common syntax, -> T - thee who writes z log, -> ILogger = built-in
+    
     public OrderService(IRestaurantService restaurantService,
-       IMenuItemService menuItemService)
+       IMenuItemService menuItemService,
+       ILogger<OrderService> logger // dependency injection to allow OrderService to write log messages
+       )
     {
         _restaurantService = restaurantService;
-        _menuItemService = menuItemService;  //
+        _menuItemService = menuItemService;  
+        _logger = logger;
     }
     //now since we dependency injected we can use z GetById method by: _restaurantService.GetById - in ccreate order function
 
@@ -35,15 +41,31 @@ public class OrderService : IOrderService
    
     public Result<Order> CreateOrder(CreateOrderDTO createDTO)
     {
+        _logger.LogInformation( // LogInformation = the log level / label
+            "Placing order for restaurant {RestaurantId} in {DeliveryAddress}", // Named placeholders allow us to store and search each value separately. // vs concatenation, interpolation
+            createDTO.RestaurantId,
+            createDTO.DeliveryAddress   // must pass values in the same order as the placeholders
+        );
+        
         var restaurant = _restaurantService.GetById(createDTO.RestaurantId);
         
         if (restaurant is null)
         {
+            _logger.LogInformation(
+                "Order rejected: restaurant {RestaurantId} was not found",
+                createDTO.RestaurantId
+            );
+
             return Result<Order>.Fail("RESTAURANT_NOT_FOUND", "The selected restaurant doesn't exist", 404);
         }
         
         if (!restaurant.IsActive)
         {
+             _logger.LogInformation(
+                "Order rejected: restaurant {RestaurantId} is not active",
+                createDTO.RestaurantId
+            );
+
             return Result<Order>.Fail("RESTAURANT_NOT_ACTIVE", "The selected restaurant is not active", 409);
         }      //we sent to fail (in both) - so then fail takes z data, prepares error, and then return a result
 
@@ -52,6 +74,11 @@ public class OrderService : IOrderService
 
         if (menuItem is null)
         {
+             _logger.LogInformation(
+                "Order rejected: menu item {MenuItemId} was not found",
+                createDTO.MenuItemId
+            );
+
             return Result<Order>.Fail(
                 "MENU_ITEM_NOT_FOUND",
                 "The selected menu item does not exist.",
@@ -61,6 +88,12 @@ public class OrderService : IOrderService
 
         if (menuItem.RestaurantId != createDTO.RestaurantId)
         {
+            _logger.LogInformation(
+                "Order rejected: menu item {MenuItemId} does not belong to restaurant {RestaurantId}",
+                createDTO.MenuItemId,
+                createDTO.RestaurantId
+            );
+
             return Result<Order>.Fail(
                 "MENU_ITEM_MISMATCH",
                 "The selected menu item does not belong to this restaurant.",
@@ -75,6 +108,14 @@ public class OrderService : IOrderService
         order.Id = _nextId++;
 
         _orders.Add(order);
+
+        // Log the successful business event after the order has been added.
+        _logger.LogInformation(
+            "Order {OrderId} placed for restaurant {RestaurantId} in {DeliveryAddress}",
+            order.Id,
+            createDTO.RestaurantId,
+            createDTO.DeliveryAddress
+        );
 
         return Result<Order>.Ok(order);   //ye fail bro //for ok case 
     }

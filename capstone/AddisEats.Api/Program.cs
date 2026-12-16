@@ -6,6 +6,10 @@ using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Mvc;
 using AddisEats.Api.Middleware;
 
+using System.Reflection;          // Access information about the application assembly.
+using System.IO;                  // Provides file and directory path utilities.
+using Microsoft.OpenApi.Models;   // Provides OpenAPI documentation models.
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -49,7 +53,28 @@ builder.Services.AddControllers()
 
 // Register Swagger/OpenAPI services. //Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(
+    // Configure Swagger to include API information and XML documentation.
+    options =>
+    {
+        // Add basic information about our API.
+        options.SwaggerDoc("v1", new OpenApiInfo
+        {
+            Title = "Addis Eats API",
+            Version = "v1",
+            Description = "Ordering and delivery API for restaurants in Addis Ababa."
+        });
+
+        // Get the name of the currently executing assembly and its XML file.
+        var xmlFile = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
+
+        // Combine the application's base directory with the XML filename / get z full patj
+        var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+
+        // Tell Swagger to read our XML documentation comments.
+        options.IncludeXmlComments(xmlPath);
+    });
+
 // Register application services using scoped 
 builder.Services.AddScoped<IRestaurantService, RestaurantService>(); //service registration
 builder.Services.AddScoped<IMenuItemService, MenuItemService>();

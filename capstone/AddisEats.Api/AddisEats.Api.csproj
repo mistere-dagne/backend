@@ -4,6 +4,12 @@
     <TargetFramework>net8.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+
+    <!-- Generate an XML documentation file from our /// comments. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- Suppress warnings for public members without XML comments. -->
+    <NoWarn>$(NoWarn);1591</NoWarn>
+
     <EnableProjectDataOnBuild>false</EnableProjectDataOnBuild> <!--? error workaround-->
   </PropertyGroup>
 

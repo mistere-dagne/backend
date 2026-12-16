@@ -3,9 +3,43 @@ using AddisEats.Api.Validation;
 
 namespace AddisEats.Api.DTOs;
 
+/// <summary>
+/// Contains the information required to create a new order.
+/// </summary>
+/// <param name="RestaurantId">
+/// The ID of the restaurant to order from.
+/// Example: 14.
+/// </param>
+/// <param name="MenuItemId">
+/// The ID of the menu item being ordered.
+/// Example: 3.
+/// </param>
+/// <param name="CustomerName">
+/// The name of the customer placing the order.
+/// Example: Abebe Bekele.
+/// </param>
+/// <param name="DeliveryAddress">
+/// The delivery area in Addis Ababa.
+/// Example: Bole.
+/// </param>
+/// <param name="CustomerPhone">
+/// The customer's Ethiopian mobile phone number.
+/// Example: 0912345678.
+/// </param>
+/// <param name="Quantity">
+/// The number of items being ordered.
+/// Example: 2.
+/// </param>
+/// <param name="IsScheduled">
+/// Indicates whether the order is scheduled for a future time.
+/// Example: false.
+/// </param>
+/// <param name="ScheduledFor">
+/// The scheduled delivery date and time, if applicable.
+/// Example: 2026-12-20T14:30:00.
+/// </param>
+
 public record CreateOrderDTO (
-    
-    //annotation = data about field //write always before the field!
     
     [Range(1, int.MaxValue, ErrorMessage = "Restaurant ID must be a positive integer.")]
     int RestaurantId,

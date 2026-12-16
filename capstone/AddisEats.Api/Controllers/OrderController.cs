@@ -16,7 +16,13 @@ public class OrderController : ControllerBase
         _orderService = orderService;
     }
 
-    //since we had 2 methods we'll cerate 2 endpts
+    /// <summary>
+    /// Retrieves an order using its ID.
+    /// </summary>
+    /// <param name="id">The ID of the order to retrieve.</param>
+    /// <response code="200">The requested order was found.</response>
+    /// <response code="404">No order was found with the specified ID.</response>
+   
     [HttpGet("{id:int}")]
 
     [ProducesResponseType(typeof(Order), StatusCodes.Status200OK)]
@@ -42,6 +48,26 @@ public class OrderController : ControllerBase
         return Ok(order);
     }
 
+        // XML documentation comments
+    /// <summary>
+    /// Places a new order for delivery.
+    /// </summary>
+    /// <param name="createDTO">
+    /// Contains the restaurant, menu item, customer, and delivery information.
+    /// </param>
+    /// <response code="201">
+    /// The order was successfully created.
+    /// </response>
+    /// <response code="400">
+    /// The submitted request contains invalid data.
+    /// </response>
+    /// <response code="404">
+    /// The requested restaurant or menu item was not found.
+    /// </response>
+    /// <response code="409">
+    /// The order could not be placed because of a business rule conflict.
+    /// </response>
+    
     [HttpPost()] //the data it takes is object*
     
     // for 201 - Order successfully created
@@ -113,10 +139,20 @@ public class OrderController : ControllerBase
     }
     //see our post method takes createorderDTO as parameter - what fields? - lets do put validations
     
+    /// <summary>
+    /// Updates the status of an existing order.
+    /// </summary>
+    /// <param name="id">The ID of the order to update.</param>
+    /// <param name="updateDTO">Contains the new order status.</param>
+    /// <response code="200">The order status was successfully updated.</response>
+    /// <response code="400">The submitted request contains invalid data.</response>
+    /// <response code="404">No order was found with the specified ID.</response>
+   
     [HttpPatch("{id:int}/status")]
 
     [ProducesResponseType(typeof(Order), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
 
     public IActionResult UpdateStatus(int id, [FromBody] OrderStatusDTO updateDTO)
     {

@@ -20,7 +20,14 @@ public class RestaurantController : ControllerBase  //implementation
         _menuItemService = menuItemService; //multiple service 
     } //service dependency injection using a constructor
     
-    //now our end points :
+   
+    /// <summary>
+    /// Retrieves a restaurant using its ID.
+    /// </summary>
+    /// <param name="id">The ID of the restaurant to retrieve.</param>
+    /// <response code="200">The requested restaurant was found.</response>
+    /// <response code="404">No restaurant was found with the specified ID.</response>
+   
     [HttpGet("{id:int:min(1)}")] //added constraint
     
     [ProducesResponseType(typeof(RestaurantDTO), StatusCodes.Status200OK)]
@@ -46,6 +53,12 @@ public class RestaurantController : ControllerBase  //implementation
         return Ok(restaurant.ToDTO()); //ok wz response body 
     }
 
+    /// <summary>
+    /// Retrieves a paginated list of restaurants.
+    /// </summary>
+    /// <param name="query">Contains the pagination and filtering options.</param>
+    /// <response code="200">The restaurant list was successfully retrieved.</response>
+    
     [HttpGet()]
 
     [ProducesResponseType(typeof(PaginatedResultDTO<RestaurantDTO>), StatusCodes.Status200OK)]
@@ -58,9 +71,17 @@ public class RestaurantController : ControllerBase  //implementation
 
         return Ok(restaurants); 
     }
-    //* when implementation called , the service goes
 
-    //lets add one more endpoint
+    //* when implementation called , the service goes
+            
+    /// <summary>
+    /// Retrieves the menu items belonging to a restaurant.
+    /// </summary>
+    /// <param name="id">The ID of the restaurant.</param>
+    /// <param name="category">Optional category used to filter menu items.</param>
+    /// <response code="200">The restaurant's menu items were successfully retrieved.</response>
+    /// <response code="404">No restaurant was found with the specified ID.</response>
+   
     [HttpGet("{id:int:min(1)}/menu")] //constraint
 
     [ProducesResponseType(typeof(List<MenuItemDTO>), StatusCodes.Status200OK)]
@@ -89,7 +110,13 @@ public class RestaurantController : ControllerBase  //implementation
         return Ok(items);
     }
 
-    // one more endpoint - day57 inclass
+    /// <summary>
+    /// Creates a new restaurant.
+    /// </summary>
+    /// <param name="addDTO">Contains the information required to register a restaurant.</param>
+    /// <response code="201">The restaurant was successfully created.</response>
+    /// <response code="400">The submitted restaurant information contains invalid data.</response>
+    
     [HttpPost()]
     
     [ProducesResponseType(typeof(RestaurantDTO), StatusCodes.Status201Created)]
@@ -106,5 +133,3 @@ public class RestaurantController : ControllerBase  //implementation
         
     }
 }
-
-

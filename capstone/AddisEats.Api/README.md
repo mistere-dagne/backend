@@ -414,6 +414,99 @@ Verified behavior:
 - Faster requests produce information logs.
 - Requests returning 404 are also timed.
 
+## Day 60 – Logging & API Documentation
+
+### Structured Logging
+
+The API uses ASP.NET Core's built-in `ILogger<T>` for application logging.
+
+Structured logging uses named message-template placeholders instead of string interpolation or concatenation. This keeps log data searchable and allows individual values to be queried.
+
+### Logging Configuration
+
+The logging levels are configured by category in `appsettings.json`.
+
+| Category | Minimum Log Level |
+|---|---|
+| Default | Information |
+| Microsoft.AspNetCore | Warning |
+| Microsoft.EntityFrameworkCore | Warning |
+| AddisEats | Debug |
+
+Console logging includes scopes to make correlation information available in log output.
+
+### Logging Policy
+
+| Event | Log Level |
+|---|---|
+| Successful request completion | Information |
+| Order successfully placed | Information |
+| Request takes more than 1000 ms | Warning |
+| Validation rejected | Information |
+| Business rule rejected | Information |
+| TeleBirr payment declined | Warning |
+| TeleBirr service unreachable | Error |
+| Unhandled exception | Error |
+| Database unreachable | Critical |
+
+Payment and database connectivity events describe the logging policy for future integrations; they are not implemented integrations in the current project.
+
+### Sensitive Information
+
+Logs must not expose passwords, authentication tokens, full phone numbers, payment details, connection strings, or full request bodies containing personal information.
+
+The API logs relevant identifiers and operational information instead of sensitive customer data.
+
+### Correlation IDs
+
+`CorrelationIdMiddleware` reads an incoming correlation ID or generates one when it is missing.
+
+The identifier is stored in `HttpContext.TraceIdentifier`, returned in the response header, and included in the logging scope. This helps associate log entries with the same HTTP request.
+
+### API Documentation
+
+The API uses Swagger and OpenAPI documentation.
+
+Documentation features include:
+
+- API title and description through `OpenApiInfo`.
+- Controller tags to organize endpoints.
+- XML documentation summaries and response descriptions.
+- `ProducesResponseType` attributes to document HTTP response codes and response body types.
+- Realistic examples for DTO properties and query parameters.
+
+Swagger UI is available in the Development environment.
+
+### OpenAPI Specification
+
+The generated OpenAPI specification is exported to:
+
+`docs/openapi.json`
+
+The JSON file documents the API routes, request parameters, request bodies, response status codes, and response schemas. It can be imported into API testing tools such as Postman.
+
+### API Documentation Testing
+
+The generated OpenAPI JSON was exported and checked to verify that the documented endpoints and response schemas reflect the API implementation.
+
+## Error Catalogue
+
+The API uses consistent error codes to identify common failure scenarios.
+
+| Error Code | HTTP Status | Description |
+|---|---:|---|
+| `VALIDATION_FAILED` | 400 | The request failed model validation. |
+| `BAD_ARGUMENT` | 400 | The request contains an invalid argument. |
+| `FORBIDDEN` | 403 | The operation is not authorized. |
+| `RESTAURANT_NOT_FOUND` | 404 | The requested restaurant does not exist. |
+| `MENU_ITEM_NOT_FOUND` | 404 | The requested menu item does not exist. |
+| `ORDER_NOT_FOUND` | 404 | The requested order does not exist. |
+| `RESTAURANT_NOT_ACTIVE` | 409 | The restaurant is not active and cannot accept orders. |
+| `MENU_ITEM_MISMATCH` | 422 | The selected menu item does not belong to the specified restaurant. |
+| `INTERNAL_ERROR` | 500 | An unexpected server error occurred. |
+
+**Note:** These codes represent the error responses currently implemented in the API. 
+
 
 ### Running the Project
 

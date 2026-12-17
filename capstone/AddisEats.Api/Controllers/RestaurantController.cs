@@ -62,7 +62,7 @@ public class RestaurantController : ControllerBase  //implementation
     [HttpGet()]
 
     [ProducesResponseType(typeof(PaginatedResultDTO<RestaurantDTO>), StatusCodes.Status200OK)]
-
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]   //invalid query values can trigger it
     public IActionResult GetAllRestaurants([FromQuery] RestaurantQuery query) //queries //default values(incase not sent from frontend)
     {
         var restaurants = _restaurantService.GetAll(query);

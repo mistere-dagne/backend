@@ -174,6 +174,26 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "The selected menu item does not belong to the specified restaurant.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -355,8 +375,10 @@
             "in": "query",
             "description": "Gets or sets the address used to filter restaurants.",
             "schema": {
-              "type": "string"
-            }
+              "type": "string",
+              "example": "Bole"
+            },
+            "example": "Bole"
           },
           {
             "name": "Addresses",
@@ -366,24 +388,36 @@
               "type": "array",
               "items": {
                 "type": "string"
-              }
-            }
+              },
+              "example": [
+                "Bole",
+                "Kazanchis"
+              ]
+            },
+            "example": [
+              "Bole",
+              "Kazanchis"
+            ]
           },
           {
             "name": "Name",
             "in": "query",
             "description": "Gets or sets the restaurant name used for filtering.",
             "schema": {
-              "type": "string"
-            }
+              "type": "string",
+              "example": "Mamas Kitchen"
+            },
+            "example": "Mamas Kitchen"
           },
           {
             "name": "IsActive",
             "in": "query",
             "description": "Gets or sets whether to filter by restaurant activity status.",
             "schema": {
-              "type": "boolean"
-            }
+              "type": "boolean",
+              "example": true
+            },
+            "example": true
           },
           {
             "name": "Page",
@@ -391,8 +425,10 @@
             "description": "Gets or sets the requested page number. Defaults to 1.",
             "schema": {
               "type": "integer",
-              "format": "int32"
-            }
+              "format": "int32",
+              "example": 1
+            },
+            "example": 1
           },
           {
             "name": "Limit",
@@ -400,16 +436,20 @@
             "description": "Gets or sets the maximum number of results per page. Defaults to 20.",
             "schema": {
               "type": "integer",
-              "format": "int32"
-            }
+              "format": "int32",
+              "example": 20
+            },
+            "example": 20
           },
           {
             "name": "Sort",
             "in": "query",
             "description": "Gets or sets the field or expression used to sort restaurant results.",
             "schema": {
-              "type": "string"
-            }
+              "type": "string",
+              "example": "Name"
+            },
+            "example": "Name"
           }
         ],
         "responses": {
@@ -429,6 +469,26 @@
               "text/json": {
                 "schema": {
                   "$ref": "#/components/schemas/RestaurantDTOPaginatedResultDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
                 }
               }
             }
@@ -592,28 +652,33 @@
         "properties": {
           "name": {
             "type": "string",
-            "description": "The name of the restaurant. Example: Addis Kitchen.",
-            "nullable": true
+            "description": "The name of the restaurant.",
+            "nullable": true,
+            "example": "Addis Kitchen"
           },
           "address": {
             "type": "string",
-            "description": "The restaurant's physical address. Example: Bole, Addis Ababa.",
-            "nullable": true
+            "description": "The restaurant's physical address.",
+            "nullable": true,
+            "example": "Bole, Addis Ababa"
           },
           "phone": {
             "type": "string",
-            "description": "The restaurant's Ethiopian contact phone number. Example: 0912345678.",
-            "nullable": true
+            "description": "The restaurant's Ethiopian contact phone number.",
+            "nullable": true,
+            "example": "0912000000"
           },
           "ownerName": {
             "type": "string",
-            "description": "The name of the restaurant owner. Example: Abebe Bekele.",
-            "nullable": true
+            "description": "The name of the restaurant owner.",
+            "nullable": true,
+            "example": "Abebe Bekele"
           },
           "ownerPhone": {
             "type": "string",
-            "description": "The owner's Ethiopian contact phone number. Example: 0912345678.",
-            "nullable": true
+            "description": "The owner's Ethiopian contact phone number.",
+            "nullable": true,
+            "example": "0912111111"
           }
         },
         "additionalProperties": false,
@@ -624,43 +689,51 @@
         "properties": {
           "restaurantId": {
             "type": "integer",
-            "description": "The ID of the restaurant to order from.\r\nExample: 14.",
-            "format": "int32"
+            "description": "The ID of the restaurant to order from.",
+            "format": "int32",
+            "example": 14
           },
           "menuItemId": {
             "type": "integer",
-            "description": "The ID of the menu item being ordered.\r\nExample: 3.",
-            "format": "int32"
+            "description": "The ID of the menu item being ordered.",
+            "format": "int32",
+            "example": 3
           },
           "customerName": {
             "type": "string",
-            "description": "The name of the customer placing the order.\r\nExample: Abebe Bekele.",
-            "nullable": true
+            "description": "The name of the customer placing the order.",
+            "nullable": true,
+            "example": "Abebe Bekele"
           },
           "deliveryAddress": {
             "type": "string",
-            "description": "The delivery area in Addis Ababa.\r\nExample: Bole.",
-            "nullable": true
+            "description": "The delivery area in Addis Ababa.",
+            "nullable": true,
+            "example": "Bole"
           },
           "customerPhone": {
             "type": "string",
-            "description": "The customer's Ethiopian mobile phone number.\r\nExample: 0912345678.",
-            "nullable": true
+            "description": "The customer's Ethiopian mobile phone number.",
+            "nullable": true,
+            "example": "0912345678"
           },
           "quantity": {
             "type": "integer",
-            "description": "The number of items being ordered.\r\nExample: 2.",
-            "format": "int32"
+            "description": "The number of items being ordered.",
+            "format": "int32",
+            "example": 2
           },
           "isScheduled": {
             "type": "boolean",
-            "description": "Indicates whether the order is scheduled for a future time.\r\nExample: false."
+            "description": "Indicates whether the order is scheduled for a future time.",
+            "example": false
           },
           "scheduledFor": {
             "type": "string",
-            "description": "The scheduled delivery date and time, if applicable.\r\nExample: 2026-12-20T14:30:00.",
+            "description": "The scheduled delivery date and time, if applicable.",
             "format": "date-time",
-            "nullable": true
+            "nullable": true,
+            "example": "2026-12-20T14:30:00"
           }
         },
         "additionalProperties": false,
@@ -672,27 +745,32 @@
           "id": {
             "type": "integer",
             "description": "The unique ID of the menu item.",
-            "format": "int32"
+            "format": "int32",
+            "example": 3
           },
           "name": {
             "type": "string",
             "description": "The name of the menu item.",
-            "nullable": true
+            "nullable": true,
+            "example": "Doro Wat"
           },
           "category": {
             "type": "string",
             "description": "The category the menu item belongs to.",
-            "nullable": true
+            "nullable": true,
+            "example": "Traditional Ethiopian Food"
           },
           "price": {
             "type": "number",
-            "description": "The menu item's original price.",
-            "format": "double"
+            "description": "The menu item's original price in Ethiopian Birr.",
+            "format": "double",
+            "example": 450
           },
           "priceWithVat": {
             "type": "number",
-            "description": "The menu item's price including VAT.",
-            "format": "double"
+            "description": "The menu item's price including VAT in Ethiopian Birr.",
+            "format": "double",
+            "example": 517.5
           }
         },
         "additionalProperties": false,
@@ -799,26 +877,31 @@
           "id": {
             "type": "integer",
             "description": "The unique ID of the restaurant.",
-            "format": "int32"
+            "format": "int32",
+            "example": 14
           },
           "name": {
             "type": "string",
             "description": "The restaurant's name.",
-            "nullable": true
+            "nullable": true,
+            "example": "Addis Kitchen"
           },
           "address": {
             "type": "string",
             "description": "The restaurant's address.",
-            "nullable": true
+            "nullable": true,
+            "example": "Bole, Addis Ababa"
           },
           "phone": {
             "type": "string",
             "description": "The restaurant's contact phone number.",
-            "nullable": true
+            "nullable": true,
+            "example": "0912000000"
           },
           "isActive": {
             "type": "boolean",
-            "description": "Indicates whether the restaurant is active."
+            "description": "Indicates whether the restaurant is active.",
+            "example": true
           }
         },
         "additionalProperties": false,
@@ -833,22 +916,34 @@
               "$ref": "#/components/schemas/RestaurantDTO"
             },
             "description": "Gets or sets the items returned for the current page.",
-            "nullable": true
+            "nullable": true,
+            "example": [
+              {
+                "id": 14,
+                "name": "Addis Kitchen",
+                "address": "Bole, Addis Ababa",
+                "phone": "0912000000",
+                "isActive": true
+              }
+            ]
           },
           "totalCount": {
             "type": "integer",
             "description": "Gets or sets the total number of matching items across all pages.",
-            "format": "int32"
+            "format": "int32",
+            "example": 45
           },
           "page": {
             "type": "integer",
             "description": "Gets or sets the current page number.",
-            "format": "int32"
+            "format": "int32",
+            "example": 1
           },
           "pageSize": {
             "type": "integer",
             "description": "Gets or sets the maximum number of items per page.",
-            "format": "int32"
+            "format": "int32",
+            "example": 20
           }
         },
         "additionalProperties": false,

@@ -5,6 +5,6 @@ namespace AddisEats.Api.DTOs;
 /// <summary>
 /// Contains the information required to update an order's status.
 /// </summary>
-/// <param name="Status">The new status to assign to the order.</param>
+/// <param name="Status" example="Preparing">The new status to assign to the order.</param>
 
 public record OrderStatusDTO(OrderStatus Status);

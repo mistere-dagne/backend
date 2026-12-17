@@ -42,9 +42,8 @@ public class OrderService : IOrderService
     public Result<Order> CreateOrder(CreateOrderDTO createDTO)
     {
         _logger.LogInformation( // LogInformation = the log level / label
-            "Placing order for restaurant {RestaurantId} in {DeliveryAddress}", // Named placeholders allow us to store and search each value separately. // vs concatenation, interpolation
-            createDTO.RestaurantId,
-            createDTO.DeliveryAddress   // must pass values in the same order as the placeholders
+            "Placing order for restaurant {RestaurantId}", // Named placeholders allow us to store and search each value separately. // vs concatenation, interpolation
+            createDTO.RestaurantId
         );
         
         var restaurant = _restaurantService.GetById(createDTO.RestaurantId);
@@ -111,10 +110,9 @@ public class OrderService : IOrderService
 
         // Log the successful business event after the order has been added.
         _logger.LogInformation(
-            "Order {OrderId} placed for restaurant {RestaurantId} in {DeliveryAddress}",
+            "Order {OrderId} placed for restaurant {RestaurantId}",
             order.Id,
-            createDTO.RestaurantId,
-            createDTO.DeliveryAddress
+            createDTO.RestaurantId
         );
 
         return Result<Order>.Ok(order);   //ye fail bro //for ok case 

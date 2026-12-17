@@ -67,6 +67,9 @@ public class OrderController : ControllerBase
     /// <response code="409">
     /// The order could not be placed because of a business rule conflict.
     /// </response>
+    /// <response code="422">
+    /// The selected menu item does not belong to the specified restaurant.
+    /// </response>
     
     [HttpPost()] //the data it takes is object*
     
@@ -78,9 +81,10 @@ public class OrderController : ControllerBase
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]   // ValidationProblemDetails contains the validation errors.
     // 404 = Requested restaurant was not found.
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
-    // 409 = Business rule conflic
+    // 409 = Business rule conflict
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
     // thus we cn add any cases we think of 
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status422UnprocessableEntity)]
     // These attributes provide metadata that Swagger/OpenAPI uses o document the endpoint's expected responses
 
     /* 

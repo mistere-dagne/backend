@@ -6,38 +6,14 @@ namespace AddisEats.Api.DTOs;
 /// <summary>
 /// Contains the information required to create a new order.
 /// </summary>
-/// <param name="RestaurantId">
-/// The ID of the restaurant to order from.
-/// Example: 14.
-/// </param>
-/// <param name="MenuItemId">
-/// The ID of the menu item being ordered.
-/// Example: 3.
-/// </param>
-/// <param name="CustomerName">
-/// The name of the customer placing the order.
-/// Example: Abebe Bekele.
-/// </param>
-/// <param name="DeliveryAddress">
-/// The delivery area in Addis Ababa.
-/// Example: Bole.
-/// </param>
-/// <param name="CustomerPhone">
-/// The customer's Ethiopian mobile phone number.
-/// Example: 0912345678.
-/// </param>
-/// <param name="Quantity">
-/// The number of items being ordered.
-/// Example: 2.
-/// </param>
-/// <param name="IsScheduled">
-/// Indicates whether the order is scheduled for a future time.
-/// Example: false.
-/// </param>
-/// <param name="ScheduledFor">
-/// The scheduled delivery date and time, if applicable.
-/// Example: 2026-12-20T14:30:00.
-/// </param>
+/// <param name="RestaurantId" example="14">The ID of the restaurant to order from.</param>
+/// <param name="MenuItemId" example="3">The ID of the menu item being ordered.</param>
+/// <param name="CustomerName" example="Abebe Bekele">The name of the customer placing the order.</param>
+/// <param name="DeliveryAddress" example="Bole">The delivery area in Addis Ababa.</param>
+/// <param name="CustomerPhone" example="0912345678">The customer's Ethiopian mobile phone number.</param>
+/// <param name="Quantity" example="2">The number of items being ordered.</param>
+/// <param name="IsScheduled" example="false">Indicates whether the order is scheduled for a future time.</param>
+/// <param name="ScheduledFor" example="2026-12-20T14:30:00">The scheduled delivery date and time, if applicable.</param>
 
 public record CreateOrderDTO (
     

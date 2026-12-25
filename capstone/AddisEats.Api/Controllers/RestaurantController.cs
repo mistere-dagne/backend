@@ -3,6 +3,7 @@ using AddisEats.Api.Mappers;
 using AddisEats.Api.Services.RestaurantServices;
 using AddisEats.Api.Services.MenuItemServices;
 using AddisEats.Api.DTOs;
+using Microsoft.AspNetCore.Authorization;
 
 
 namespace AddisEats.Api.Controllers;
@@ -27,12 +28,12 @@ public class RestaurantController : ControllerBase  //implementation
     /// <param name="id">The ID of the restaurant to retrieve.</param>
     /// <response code="200">The requested restaurant was found.</response>
     /// <response code="404">No restaurant was found with the specified ID.</response>
-   
+    [Authorize]
     [HttpGet("{id:int:min(1)}")] //added constraint
     
     [ProducesResponseType(typeof(RestaurantDTO), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
-    
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public IActionResult GetRestaurantById (int id)  //returns anything
     {
         var restaurant= _restaurantService.GetById(id); //calls and put on z var
@@ -81,7 +82,7 @@ public class RestaurantController : ControllerBase  //implementation
     /// <param name="category">Optional category used to filter menu items.</param>
     /// <response code="200">The restaurant's menu items were successfully retrieved.</response>
     /// <response code="404">No restaurant was found with the specified ID.</response>
-   
+    
     [HttpGet("{id:int:min(1)}/menu")] //constraint
 
     [ProducesResponseType(typeof(List<MenuItemDTO>), StatusCodes.Status200OK)]
@@ -117,10 +118,12 @@ public class RestaurantController : ControllerBase  //implementation
     /// <response code="201">The restaurant was successfully created.</response>
     /// <response code="400">The submitted restaurant information contains invalid data.</response>
     
+    [Authorize]
     [HttpPost()]
     
     [ProducesResponseType(typeof(RestaurantDTO), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
 
     public IActionResult AddRestaurant([FromBody] AddRestaurantDTO addDTO)  //annotation=FromBody*: bc we get z data from json body //commonly used for POST, PUT
     {        

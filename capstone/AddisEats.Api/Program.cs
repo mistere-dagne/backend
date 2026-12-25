@@ -8,7 +8,7 @@ using AddisEats.Api.Middleware;
 
 using System.Reflection;          // Access information about the application assembly.
 using System.IO;                  // Provides file and directory path utilities.
-using Microsoft.OpenApi.Models;   // Provides OpenAPI documentation models.
+using Microsoft.OpenApi;          // Provides OpenAPI documentation models.
 
 using AddisEats.Api.Configuration;
 using AddisEats.Api.Models;
@@ -85,6 +85,24 @@ builder.Services.AddSwaggerGen(
 
         // Tell Swagger to read our XML documentation comments.
         options.IncludeXmlComments(xmlPath);
+
+        // for autoriztion button to appear:
+
+        options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme   //my security definition is called Bearer, and here are z properties
+        {
+            Name = "Authorization",
+            Type = SecuritySchemeType.Http,
+            Scheme = "bearer", // its not mandatory for z user to write bearrer , this adds it
+            BearerFormat = "JWT",
+            In = ParameterLocation.Header,
+            Description = "Enter your JWT access token" //(without the 'Bearer' prefix)
+        });  // this is our policy/ definition configured
+
+        //then
+        options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
+        {
+            [new OpenApiSecuritySchemeReference("Bearer", document)] = []
+        });
     });
 
 // Register application services using scoped 

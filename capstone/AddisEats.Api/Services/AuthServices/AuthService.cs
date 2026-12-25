@@ -7,6 +7,9 @@ using Microsoft.IdentityModel.Tokens;
 using AddisEats.Api.Configuration;
 using AddisEats.Api.Models;
 
+using System.Security.Cryptography;
+
+
 namespace AddisEats.Api.Services.AuthServices;
 
 /// <summary>
@@ -97,5 +100,27 @@ public class AuthService
 
     }
     // thus we did a token generator function
-    // the main work is still not done ?
+    
+
+    /// <summary>
+    /// Generates a cryptographically secure random refresh token.
+    /// </summary>
+    public string GenerateRefreshToken()
+    {
+        var randomBytes = RandomNumberGenerator.GetBytes(64);
+
+        return Convert.ToBase64String(randomBytes);
+    }
+
+    /// <summary>
+    /// Creates a SHA-256 hash of a refresh token for secure storage.
+    /// </summary>
+    public string HashRefreshToken(string refreshToken)
+    {
+        var tokenBytes = Encoding.UTF8.GetBytes(refreshToken);
+        var hashBytes = SHA256.HashData(tokenBytes);
+
+        return Convert.ToBase64String(hashBytes);
+    }
+
 }

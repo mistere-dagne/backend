@@ -107,6 +107,26 @@ public class AuthController : ControllerBase
         // if success
         var accessToken = _authService.CreateAccessToken(user);   //token generated
 
+        // Generate a new refresh token.
+        var refreshToken = _authService.GenerateRefreshToken();
+
+        // Hash the refresh token before storing it.
+        var refreshTokenHash = _authService.HashRefreshToken(refreshToken);
+
+        // Calculate the refresh-token expiration date.
+        var refreshTokenExpiresAtUtc = DateTime.UtcNow.AddDays(
+            _jwtOptions.RefreshTokenDays
+        );
+
+        // Store the hashed refresh token.
+        _demoUserService.AddRefreshToken(new RefreshToken
+        {
+            UserId = user.Id,
+            TokenHash = refreshTokenHash,
+            CreatedAtUtc = DateTime.UtcNow,
+            ExpiresAtUtc = refreshTokenExpiresAtUtc
+        });
+
         _logger.LogInformation(
             "User {UserId} logged in successfully.",
             user.Id
@@ -118,13 +138,112 @@ public class AuthController : ControllerBase
             TokenType = "Bearer", //not mandatory to write here
             ExpiresAtUtc = DateTime.UtcNow.AddMinutes(
                 _jwtOptions.AccessTokenMinutes
-            )
+            ),
+            RefreshToken = refreshToken,
+            RefreshTokenExpiresAtUtc = refreshTokenExpiresAtUtc
         };  //give response to user
 
         return Ok(response); //200
     }
 
     // thus we prepared a login endpoint (for our demo user ??)
+
+
+    /// <summary>
+    /// Validates an existing refresh token, revokes it, and issues new authentication tokens.
+    /// </summary>
+    /// <param name="request">The refresh token supplied by the client.</param>
+    /// <returns>A new access token and refresh token.</returns>
+    /// <response code="200">New tokens were issued successfully.</response>
+    /// <response code="400">The request is invalid.</response>
+    /// <response code="401">The refresh token is invalid, expired, or revoked.</response>
+    [HttpPost("refresh")]
+    [ProducesResponseType(typeof(LoginResponseDTO), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public ActionResult<LoginResponseDTO> Refresh(RefreshTokenRequestDTO request)
+    {
+        // Hash the refresh token received from the client.
+        var tokenHash = _authService.HashRefreshToken(request.RefreshToken);
+
+        // Find the stored refresh-token record.
+        var storedToken = _demoUserService.FindRefreshTokenByHash(tokenHash);
+
+        if (storedToken == null)
+        {
+            return Unauthorized(new
+            {
+                message = "Invalid refresh token."
+            });
+        }
+
+        // If an already-revoked token is reused, revoke all tokens for that user.
+        if (storedToken.RevokedAtUtc != null)
+        {
+            _demoUserService.RevokeAllRefreshTokensForUser(storedToken.UserId);
+
+            return Unauthorized(new
+            {
+                message = "Invalid refresh token."
+            });
+        }
+
+        // Reject expired refresh tokens.
+        if (DateTime.UtcNow >= storedToken.ExpiresAtUtc)
+        {
+            return Unauthorized(new
+            {
+                message = "Invalid refresh token."
+            });
+        }
+
+        // Find the user who owns this refresh token.
+        var user = _demoUserService.GetUserById(storedToken.UserId);
+
+        if (user == null)
+        {
+            return Unauthorized(new
+            {
+                message = "Invalid refresh token."
+            });
+        }
+
+        // Generate the replacement refresh token.
+        var newRefreshToken = _authService.GenerateRefreshToken();
+        var newRefreshTokenHash = _authService.HashRefreshToken(newRefreshToken);
+
+        var now = DateTime.UtcNow;
+        var refreshTokenExpiresAtUtc = now.AddDays(_jwtOptions.RefreshTokenDays);
+
+        // Revoke the old token and record its replacement.
+        _demoUserService.RevokeRefreshToken(
+            tokenHash,
+            newRefreshTokenHash
+        );
+
+        // Store the replacement token's hash.
+        _demoUserService.AddRefreshToken(new RefreshToken
+        {
+            UserId = user.Id,
+            TokenHash = newRefreshTokenHash,
+            CreatedAtUtc = now,
+            ExpiresAtUtc = refreshTokenExpiresAtUtc
+        });
+
+        // Generate a new access token.
+        var accessToken = _authService.CreateAccessToken(user);
+
+        var response = new LoginResponseDTO
+        {
+            AccessToken = accessToken,
+            TokenType = "Bearer",
+            ExpiresAtUtc = now.AddMinutes(_jwtOptions.AccessTokenMinutes),
+            RefreshToken = newRefreshToken,
+            RefreshTokenExpiresAtUtc = refreshTokenExpiresAtUtc
+        };
+
+        return Ok(response);
+    }
 }
 
 

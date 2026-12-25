@@ -22,24 +22,16 @@ public class LoginResponseDTO
     /// </summary>
     /// <example>2026-12-19T15:30:00Z</example>
     public DateTime ExpiresAtUtc { get; set; }
+
+    /// <summary>
+    /// Gets or sets the refresh token used to obtain a new access token.
+    /// </summary>
+    public string RefreshToken { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets or sets the refresh-token expiration time in UTC.
+    /// </summary>
+    public DateTime RefreshTokenExpiresAtUtc { get; set; }
 }
 
-    /*
-     TIME ZONES AND TOKEN EXPIRATION:
-     - Backend servers and databases commonly use UTC (Coordinated Universal Time)
-        to store and manage dates consistently, regardless of the user's location.
-     - The frontend can convert UTC dates into the user's local time zone when
-        displaying information. For example, UTC+3 for Ethiopia.
-     - Access tokens have a limited lifetime. For example, a token might expire
-     after 15 minutes, 8 hours, or 24 hours, depending on the application's
-     security requirements.
-     - ExpiresAtUtc tells the frontend when the token is expected to expire.
-      The frontend may use this information to clear the locally stored token
-      or redirect the user to log in again.
-     - However, frontend expiration handling is not sufficient for security.
-      The backend independently validates the token's expiration on incoming
-      requests through JWT authentication middleware.
-     - Therefore, even if the frontend forgets to remove an expired token,
-      the backend must reject it.
-     */
 

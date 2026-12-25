@@ -14,6 +14,11 @@ public class DemoUserService
 {
     private readonly List<User> _users = new();
 
+    // Stores refresh-token records in memory.
+    private readonly List<RefreshToken> _refreshTokens = new();
+
+    private int _nextRefreshTokenId = 1;
+
     private readonly IPasswordHasher<User> _passwordHasher;
 
     /// <summary>
@@ -107,4 +112,86 @@ public class DemoUserService
             user => user.Phone == phone
         );
     }
+
+    /// <summary>
+    /// Finds a demo user using their unique identifier.
+    /// </summary>
+    /// <param name="userId">The user's unique identifier.</param>
+    /// <returns>The matching user, or null if not found.</returns>
+    public User? GetUserById(int userId)
+    {
+        return _users.FirstOrDefault(
+            user => user.Id == userId
+        );
+    }
+
+    /// <summary>
+    /// Stores a newly issued refresh-token record in memory.
+    /// </summary>
+    public void AddRefreshToken(RefreshToken refreshToken)
+    {
+        refreshToken.Id = _nextRefreshTokenId++;
+        _refreshTokens.Add(refreshToken);
+    }
+
+    /// <summary>
+    /// Finds a refresh-token record using its hashed token value.
+    /// </summary>
+    public RefreshToken? FindRefreshTokenByHash(string tokenHash)
+    {
+        return _refreshTokens.FirstOrDefault(
+            token => token.TokenHash == tokenHash
+        );
+    }
+
+    /// <summary>
+    /// Revokes a refresh token and optionally records its replacement.
+    /// </summary>
+    public bool RevokeRefreshToken(
+        string tokenHash,
+        string? replacedByTokenHash = null)
+    {
+        var refreshToken = FindRefreshTokenByHash(tokenHash);
+
+        if (refreshToken == null || refreshToken.RevokedAtUtc != null)
+        {
+            return false;
+        }
+
+        refreshToken.RevokedAtUtc = DateTime.UtcNow;
+        refreshToken.ReplacedByTokenHash = replacedByTokenHash;
+
+        return true;
+    }
+
+    /// <summary>
+    /// Retrieves all refresh-token records belonging to a specific user.
+    /// </summary>
+    public List<RefreshToken> GetRefreshTokensByUserId(int userId)
+    {
+        return _refreshTokens
+            .Where(token => token.UserId == userId)
+            .ToList();
+    }
+
+    /// <summary>
+    /// Revokes all active refresh tokens belonging to a specific user.
+    /// </summary>
+    public int RevokeAllRefreshTokensForUser(int userId)
+    {
+        var activeTokens = _refreshTokens.Where(token =>
+            token.UserId == userId &&
+            token.RevokedAtUtc == null);
+
+        int revokedCount = 0;
+
+        foreach (var token in activeTokens)
+        {
+            token.RevokedAtUtc = DateTime.UtcNow;
+            revokedCount++;
+        }
+
+        return revokedCount;
+    }
+
 }

@@ -30,4 +30,9 @@ public class JwtOptions
     /// Gets or sets the access token lifetime in minutes.
     /// </summary>
     public int AccessTokenMinutes { get; set; } = 15;
+
+    /// <summary>
+    /// Gets or sets the refresh-token lifetime in days.
+    /// </summary>
+    public int RefreshTokenDays { get; set; } = 14;
 }

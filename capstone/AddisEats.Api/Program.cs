@@ -20,6 +20,8 @@ using Microsoft.IdentityModel.Tokens;
 
 using System.Text;
 
+using AddisEats.Api.Services.AuthServices;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -107,6 +109,9 @@ builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
 
 // Register the demo user service.
 builder.Services.AddSingleton<DemoUserService>();
+
+// Register the authentication service responsible for generating JWTs.
+builder.Services.AddScoped<AuthService>();
 
 
 var jwt = builder.Configuration.GetSection("Jwt") // Bring JWT configuration values from appsettings.json

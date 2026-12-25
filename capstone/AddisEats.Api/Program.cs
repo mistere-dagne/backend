@@ -10,6 +10,16 @@ using System.Reflection;          // Access information about the application as
 using System.IO;                  // Provides file and directory path utilities.
 using Microsoft.OpenApi.Models;   // Provides OpenAPI documentation models.
 
+using AddisEats.Api.Configuration;
+using AddisEats.Api.Models;
+using AddisEats.Api.Services.UserServices;
+
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+
+using System.Text;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -87,6 +97,58 @@ builder.Services.AddCors(options =>
             .AllowAnyMethod())
             //we can alo add using ,  for accepting multiple ports
             );
+builder.Services.Configure<JwtOptions>( //what do u configure
+    builder.Configuration.GetSection("Jwt") //what settings u use to configure / values
+); 
+
+// Register the built-in password hasher for User objects.
+builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
+// eg if we have 2 sides, ie admin login we add:  <IPasswordHasher<Admin>, PasswordHasher<Admin>>
+
+// Register the demo user service.
+builder.Services.AddSingleton<DemoUserService>();
+
+
+var jwt = builder.Configuration.GetSection("Jwt") // Bring JWT configuration values from appsettings.json
+    .Get<JwtOptions>()!; // and map them to the JwtOptions class
+
+builder.Services
+    .AddAuthentication(
+        JwtBearerDefaults.AuthenticationScheme
+        //telling z guard/middleware use jwt bearer based token
+    )
+    .AddJwtBearer(options => // //z actual policy (for what condition should i let it pass or no)
+    {
+        // Configure the conditions for accepting an incoming JWT
+        options.TokenValidationParameters =
+            new TokenValidationParameters
+            {
+                // 1. Validate the token issuer.
+                ValidateIssuer = true,
+                ValidIssuer = jwt.Issuer,
+
+                // 2. Validate the intended audience.
+                ValidateAudience = true,
+                ValidAudience = jwt.Audience,
+
+                // 3. Validate the token lifetime.
+                ValidateLifetime = true,
+                // we didnt give value because , the token itself contains ExpiredAt
+
+                // Allow a maximum 30-second clock difference.
+                ClockSkew = TimeSpan.FromSeconds(30),
+
+                // 4. Validate the token signature.
+                ValidateIssuerSigningKey = true,
+
+                IssuerSigningKey = new SymmetricSecurityKey(
+                    // we use this key to verify the JWT signature
+                    Encoding.UTF8.
+                    GetBytes(jwt.
+                    SigningKey)
+                )
+            };
+    });
 
 var app = builder.Build();
 

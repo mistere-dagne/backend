@@ -13,10 +13,6 @@ namespace AddisEats.Api.Controllers;
 /// <summary>
 /// Handles authentication-related HTTP requests, including user login.
 /// </summary>
-/// <remarks>
-/// This controller currently uses demo users stored in memory.
-/// Database-backed user authentication will be implemented later.
-/// </remarks>
 [ApiController]
 [Route("api/v1/auth")]
 public class AuthController : ControllerBase
@@ -29,14 +25,13 @@ public class AuthController : ControllerBase
     private readonly ILogger<AuthController> _logger;
 
     /// <summary>
-    /// Initializes the authentication controller with the services
-    /// required to find users, verify passwords, and generate access tokens.
+    /// Initializes the authentication controller.
     /// </summary>
-    /// <param name="demoUserService">Service used to find demo users by phone number.</param>
-    /// <param name="hasher">Service used to verify hashed passwords.</param>
-    /// <param name="authService">Service responsible for generating JWT access tokens.</param>
-    /// <param name="jwtOptions">JWT configuration options.</param>
-    /// <param name="logger">Logger used to record authentication events.</param>
+    /// <param name="demoUserService">Manages demo users and refresh tokens.</param>
+    /// <param name="hasher">Verifies user passwords.</param>
+    /// <param name="authService">Generates and manages authentication tokens.</param>
+    /// <param name="jwtOptions">Provides JWT configuration.</param>
+    /// <param name="logger">Records authentication events.</param>
     public AuthController(
         DemoUserService demoUserService,
         IPasswordHasher<User> hasher,
@@ -54,11 +49,11 @@ public class AuthController : ControllerBase
     //dependency injection
 
     /// <summary>
-    /// Registers a new customer account using the supplied information.
+    /// Registers a new customer.
     /// </summary>
-    /// <param name="request">The registration details supplied by the client.</param>
-    /// <response code="201">The user was registered successfully.</response>
-    /// <response code="400">The request is invalid or the phone number is already registered.</response>
+    /// <param name="request">The user's registration details.</param>
+    /// <response code="201">Registration successful.</response>
+    /// <response code="400">Invalid request or phone number already registered.</response>
     [HttpPost("register")]
     [ProducesResponseType(typeof(RegisterResponseDTO), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -90,18 +85,13 @@ public class AuthController : ControllerBase
     }
 
     /// <summary>
-    /// Authenticates a user using their phone number and password,
-    /// then generates a JWT access token when the credentials are valid.
+    /// Authenticates a user and returns access and refresh tokens.
     /// </summary>
-    /// <param name="request">The login request containing the user's phone number and password.</param>
-    /// <returns>
-    /// A login response containing the access token, token type, and expiration time
-    /// when authentication succeeds; otherwise, an unauthorized or validation response.
-    /// </returns>
-    /// <response code="200">The user was authenticated successfully.</response>
-    /// <response code="400">The login request contains invalid or missing information.</response>
-    /// <response code="401">The supplied credentials are invalid.</response>
-    [HttpPost("login")]     // 1 endpoint
+    /// <param name="request">The user's login credentials.</param>
+    /// <response code="200">Authentication successful.</response>
+    /// <response code="400">Invalid request.</response>
+    /// <response code="401">Invalid credentials.</response>
+    [HttpPost("login")]     
     [ProducesResponseType(typeof(LoginResponseDTO), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -186,13 +176,12 @@ public class AuthController : ControllerBase
 
 
     /// <summary>
-    /// Validates an existing refresh token, revokes it, and issues new authentication tokens.
+    /// Issues new authentication tokens using a valid refresh token.
     /// </summary>
-    /// <param name="request">The refresh token supplied by the client.</param>
-    /// <returns>A new access token and refresh token.</returns>
-    /// <response code="200">New tokens were issued successfully.</response>
-    /// <response code="400">The request is invalid.</response>
-    /// <response code="401">The refresh token is invalid, expired, or revoked.</response>
+    /// <param name="request">The refresh token.</param>
+    /// <response code="200">New tokens issued successfully.</response>
+    /// <response code="400">Invalid request.</response>
+    /// <response code="401">Invalid, expired, or revoked refresh token.</response>
     [HttpPost("refresh")]
     [ProducesResponseType(typeof(LoginResponseDTO), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -283,11 +272,11 @@ public class AuthController : ControllerBase
 
 
     /// <summary>
-    /// Revokes the supplied refresh token and ends the user's refresh session.
+    /// Revokes a refresh token.
     /// </summary>
-    /// <param name="request">The refresh token supplied by the client.</param>
-    /// <response code="204">The refresh token was revoked successfully.</response>
-    /// <response code="401">The refresh token is invalid or already revoked.</response>
+    /// <param name="request">The refresh token to revoke.</param>
+    /// <response code="204">Logout successful.</response>
+    /// <response code="401">Invalid or already revoked refresh token.</response>
     [HttpPost("logout")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]

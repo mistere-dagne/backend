@@ -489,6 +489,84 @@ The JSON file documents the API routes, request parameters, request bodies, resp
 
 The generated OpenAPI JSON was exported and checked to verify that the documented endpoints and response schemas reflect the API implementation.
 
+## Day 61 – JWT Authentication and Authorization
+
+### Authentication Features
+
+The API implements JWT-based authentication using access tokens and refresh tokens.
+
+- User registration with full name, phone number, and password.
+- Password hashing and verification using ASP.NET Core `PasswordHasher`.
+- JWT access tokens with a 15-minute lifetime.
+- Opaque refresh tokens with a 14-day lifetime.
+- Refresh-token rotation and replay detection.
+- Logout through refresh-token revocation.
+- Authentication middleware and protected API endpoints.
+
+### Authentication Endpoints
+
+Base route: `/api/v1/auth`
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/v1/auth/register` | Register a new customer |
+| POST | `/api/v1/auth/login` | Authenticate and receive tokens |
+| POST | `/api/v1/auth/refresh` | Exchange a valid refresh token for new tokens |
+| POST | `/api/v1/auth/logout` | Revoke a refresh token |
+
+### JWT Configuration
+
+The API validates:
+
+- Token issuer.
+- Token audience.
+- Signing key.
+- Token lifetime.
+
+The JWT contains user identity and authorization claims, including subject, token ID, name, and role.
+
+Access tokens are validated using JWT Bearer authentication.
+
+### Refresh Token Security
+
+- Refresh tokens are stored as SHA-256 hashes rather than plaintext.
+- A successful refresh operation revokes the previous token and issues a replacement.
+- Reuse of a revoked refresh token triggers revocation of the user's remaining refresh tokens.
+- Logout revokes the supplied refresh token.
+- Existing access tokens remain valid until expiration after logout.
+
+### Authorization
+
+The API uses `[Authorize]` to protect endpoints that require authentication.
+
+- All order endpoints require authentication.
+- Selected restaurant endpoints require authentication.
+- Unauthorized requests receive HTTP 401.
+- User roles are included in JWT claims, but role-specific authorization policies are not yet implemented.
+
+### Testing
+
+Authentication was tested through Swagger UI and HTTP requests.
+
+Verified scenarios include:
+
+- Successful login and token generation.
+- Successful refresh-token rotation.
+- Rejection of expired, invalid, and revoked refresh tokens.
+- Replay detection and revocation.
+- Successful logout.
+- Rejection of refresh-token reuse after logout.
+- Continued validity of an existing access token until expiration.
+- Successful customer registration.
+
+### Current Implementation Limitations
+
+- Users and refresh tokens are stored in memory and are not persisted across application restarts.
+- Authentication uses demo user data for classroom exercises.
+- The JWT signing key currently uses temporary development configuration and must be replaced with secure secret management before production deployment.
+- Production authentication requires persistent storage, secure configuration, and additional security hardening.
+
+
 ## Error Catalogue
 
 The API uses consistent error codes to identify common failure scenarios.

@@ -54,6 +54,42 @@ public class AuthController : ControllerBase
     //dependency injection
 
     /// <summary>
+    /// Registers a new customer account using the supplied information.
+    /// </summary>
+    /// <param name="request">The registration details supplied by the client.</param>
+    /// <response code="201">The user was registered successfully.</response>
+    /// <response code="400">The request is invalid or the phone number is already registered.</response>
+    [HttpPost("register")]
+    [ProducesResponseType(typeof(RegisterResponseDTO), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public ActionResult<RegisterResponseDTO> Register(RegisterDTO request)
+    {
+        var user = _demoUserService.RegisterUser(
+            request.FullName,
+            request.Phone,
+            request.Password
+        );
+
+        if (user == null)
+        {
+            return BadRequest(new
+            {
+                message = "This phone number is already registered."
+            });
+        }
+
+        var response = new RegisterResponseDTO
+        {
+            Id = user.Id,
+            FullName = user.FullName,
+            Phone = user.Phone,
+            Role = user.Role
+        };
+
+        return StatusCode(StatusCodes.Status201Created, response);
+    }
+
+    /// <summary>
     /// Authenticates a user using their phone number and password,
     /// then generates a JWT access token when the credentials are valid.
     /// </summary>
@@ -243,6 +279,35 @@ public class AuthController : ControllerBase
         };
 
         return Ok(response);
+    }
+
+
+    /// <summary>
+    /// Revokes the supplied refresh token and ends the user's refresh session.
+    /// </summary>
+    /// <param name="request">The refresh token supplied by the client.</param>
+    /// <response code="204">The refresh token was revoked successfully.</response>
+    /// <response code="401">The refresh token is invalid or already revoked.</response>
+    [HttpPost("logout")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public IActionResult Logout(RefreshTokenRequestDTO request)
+    {
+        // Hash the refresh token received from the client.
+        var tokenHash = _authService.HashRefreshToken(request.RefreshToken);
+
+        // Revoke the stored refresh token.
+        var revoked = _demoUserService.RevokeRefreshToken(tokenHash);
+
+        if (!revoked)
+        {
+            return Unauthorized(new
+            {
+                message = "Invalid refresh token."
+            });
+        }
+
+        return NoContent();
     }
 }
 

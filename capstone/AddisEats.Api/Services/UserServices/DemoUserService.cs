@@ -114,6 +114,35 @@ public class DemoUserService
     }
 
     /// <summary>
+    /// Registers a new customer after checking that the phone number is not already used.
+    /// </summary>
+    /// <param name="fullName">The new user's full name.</param>
+    /// <param name="phone">The new user's Ethiopian mobile number.</param>
+    /// <param name="password">The new user's plaintext password, which will be hashed before storage.</param>
+    /// <returns>The newly registered user, or null if the phone number already exists.</returns>
+    public User? RegisterUser(string fullName, string phone, string password)
+    {
+        if (FindByPhone(phone) != null)
+        {
+            return null;
+        }
+
+        var user = new User
+        {
+            Id = _users.Max(existingUser => existingUser.Id) + 1,
+            FullName = fullName,
+            Phone = phone,
+            Role = "Customer"
+        };
+
+        user.PasswordHash = _passwordHasher.HashPassword(user, password);
+
+        _users.Add(user);
+
+        return user;
+    }
+
+    /// <summary>
     /// Finds a demo user using their unique identifier.
     /// </summary>
     /// <param name="userId">The user's unique identifier.</param>
